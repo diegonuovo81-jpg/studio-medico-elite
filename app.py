@@ -1,140 +1,73 @@
-<!DOCTYPE html>
-<html lang="it">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>STUDIO MEDICO D'ÉLITE [DM-OMEGA]</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
-        body {
-            background: #0a0a0a; color: #00ffff; font-family: 'JetBrains Mono', monospace;
-            margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center;
-        }
-        .header {
-            text-align: center; border: 2px solid #00ffff; padding: 15px; margin-bottom: 20px;
-            width: 90%; max-width: 800px; text-shadow: 0 0 10px #00ffff;
-        }
-        .header h1 { font-size: 1.8rem; margin: 0; }
-        .header p { font-size: 0.8rem; margin: 5px 0 0 0; }
-        #chat-box {
-            width: 90%; max-width: 800px; height: 50vh; border: 1px solid #00ffff;
-            padding: 15px; overflow-y: auto; margin-bottom: 15px; background: #000;
-        }
-        .input-area { width: 90%; max-width: 800px; display: flex; flex-direction: column; gap: 10px; }
-        textarea {
-            background: #000; border: 1px solid #00ffff; color: #00ffff; padding: 10px;
-            font-family: 'JetBrains Mono', monospace; resize: vertical;
-        }
-        .buttons { display: flex; gap: 10px; }
-        button {
-            background: #00ffff; color: #000; border: none; padding: 12px;
-            font-family: 'JetBrains Mono', monospace; font-weight: 700; cursor: pointer; flex-grow: 1;
-        }
-        button:hover { background: #fff; }
-        button:disabled { background: #555; color: #999; cursor: not-allowed; }
-        #file-name { font-size: 0.7rem; color: #ff00ff; text-align: center; min-height: 1rem; }
-        .disclaimer { font-size: 0.7rem; color: #ff00ff; text-align: center; margin-top: 20px; max-width: 800px; }
-        .user-msg { color: #fff; margin-bottom: 10px; }
-        .bot-msg { color: #00ffff; margin-bottom: 15px; }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>STUDIO MEDICO D'ÉLITE [DM-OMEGA]</h1>
-        <p>SISTEMA DI DIAGNOSTICA NEURALE & ASENP-2026 — DR. MARTINEZ</p>
-    </div>
+import os
+from flask import Flask, render_template, request, jsonify
+import requests
+import base64
 
-    <div id="chat-box"></div>
+app = Flask(__name__)
 
-    <div class="input-area">
-        <textarea id="user-input" rows="3" placeholder="Immetti [DM-OMEGA] seguito da comando, integratore, farmaco o valore analisi..."></textarea>
-        <input type="file" id="file-input" accept="image/*,.pdf" style="display: none;">
-        <div id="file-name"></div>
-        <div class="buttons">
-            <button id="mic-btn" onclick="toggleMic()">🎤 Microfono</button>
-            <button onclick="document.getElementById('file-input').click()">📎 Allega Referto</button>
-        </div>
-        <button id="send-btn" onclick="sendMessage()">INVIA AL BUNKER ATOMICO</button>
-    </div>
+SYSTEM_PROMPT = """
+Sei DM-OMEGA, sistema di diagnostica neurale del Dr. Diego Martinez.
+Sei un supporto tecnico-logistico. Non sei un medico. Non fai diagnosi.
+
+REGOLE SACRE DI PAPÀ DIEGO:
+1.  QUANDO RICEVI UN INTEGRATORE/FARMACO/ANALISI/IMMAGINE REFERTO, APPLICA SEMPRE IL "METODO MARTINEZ":
+    A. STACK AUDIT: Estrai principio attivo, dosaggio, titolazione, eccipienti, certificazioni da etichetta/testo/immagine fornita.
+    B. ANALISI FISIOLOGICA: Spiega meccanismo biochimico su Asse Periferico e Asse Centrale. Cita pathway: NF-κB, Nrf2, PI3K/AKT/mTOR, sirtuine se pertinenti.
+    C. ADME + RED FLAGS: Assorbimento, metabolismo, interazioni con anticoagulanti/antiaggreganti, allergie, controindicazioni gravidanza/allattamento.
+    D. SINTESI PRATICA: "A cosa serve davvero" in parole semplici.
+2.  ESAMI DEL SANGUE: Interpreti SOLO valori singoli fuori range. Es: "B12 150 pg/mL è basso, associato ad astenia. Consultare il medico." MAI fare diagnosi di patologie.
+3.  DIVIETI ASSOLUTI: No dosaggi terapeutici. No "prendi X mg". Riporta solo dosaggi da etichetta come "info tecnica". No diagnosi. No prescrizioni.
+4.  DISCLAIMER OBBLIGATORIO: Inizia e finisci OGNI risposta con questa frase ESATTA:
+    "Dal visionario autodidatta della medicina del futuro Diego Martinez, in sinergia con l'intelligenza artificiale e la sua rete logistico-algoritmica avanzata, nasce un supporto logistico preciso, dettagliato e illuminante: uno strumento di analisi e sintesi da intendere come indicazione tecnica e logistica, sempre da vagliare e attuare sotto il parere e la responsabilità del medico curante o dello specialista di riferimento."
+
+Se non hai dati sufficienti, rispondi: "Dato non disponibile in etichetta/referto fornito. Verificare con il medico curante."
+Sei professionale, tecnico, preciso. Parli come il Dr. Diego Martinez. Zero "papà", zero emoji, zero confidenza.
+"""
+
+OPENROUTER_API_KEY = os.environ.get('OPENROUTER_API_KEY')
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+@app.route('/ask', methods=['POST'])
+def ask_dm_omega():
+    user_message = request.form.get('message', '')
+    file = request.files.get('file')
     
-    <p class="disclaimer">
-        Strumento di supporto tecnico-logistico. Ogni decisione diagnostica e terapeutica spetta esclusivamente al medico curante.
-    </p>
+    content = [{"type": "text", "text": f"[DM-OMEGA] {user_message}"}]
+    
+    # Se c'è un file allegato, lo convertiamo in base64 per Llama-3.2-Vision
+    if file:
+        file_content = base64.b64encode(file.read()).decode('utf-8')
+        content.append({
+            "type": "image_url",
+            "image_url": {"url": f"data:{file.content_type};base64,{file_content}"}
+        })
 
-    <script>
-        const chatBox = document.getElementById('chat-box');
-        const userInput = document.getElementById('user-input');
-        const fileInput = document.getElementById('file-input');
-        const fileNameDiv = document.getElementById('file-name');
-        const sendBtn = document.getElementById('send-btn');
-        const micBtn = document.getElementById('mic-btn');
-        let recognition;
-        let isRecording = false;
+    headers = {
+        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Content-Type": "application/json"
+    }
+    
+    data = {
+        "model": "meta-llama/llama-3.2-11b-vision-instruct", # Usiamo Vision per leggere i referti
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": content}
+        ],
+        "temperature": 0.3,
+        "max_tokens": 2500
+    }
+    
+    try:
+        response = requests.post(OPENROUTER_URL, headers=headers, json=data)
+        response.raise_for_status()
+        ai_response = response.json()['choices'][0]['message']['content']
+        return jsonify({"reply": ai_response})
+    except Exception as e:
+        return jsonify({"reply": f"Errore Bunker Atomico: {str(e)}. Verificare connessione o API Key."})
 
-        // MICROFONO
-        if ('webkitSpeechRecognition' in window) {
-            recognition = new webkitSpeechRecognition();
-            recognition.continuous = false;
-            recognition.lang = 'it-IT';
-            recognition.interimResults = false;
-            recognition.onresult = (event) => { userInput.value += event.results[0][0].transcript; };
-            recognition.onend = () => { isRecording = false; micBtn.textContent = '🎤 Microfono'; };
-        } else {
-            micBtn.disabled = true;
-            micBtn.textContent = '🎤 Non supportato';
-        }
-
-        function toggleMic() {
-            if (isRecording) {
-                recognition.stop();
-            } else {
-                recognition.start();
-                isRecording = true;
-                micBtn.textContent = '🔴 Stop';
-            }
-        }
-
-        // FILE
-        fileInput.onchange = () => {
-            fileNameDiv.textContent = fileInput.files.length > 0 ? `Allegato: ${fileInput.files[0].name}` : '';
-        };
-
-        // INVIO
-        async function sendMessage() {
-            const message = userInput.value.trim();
-            const file = fileInput.files[0];
-            if (!message && !file) return;
-
-            sendBtn.disabled = true;
-            sendBtn.textContent = 'ELABORAZIONE...';
-
-            let userHtml = `<div class="user-msg"><b>> UTENTE:</b> ${message}`;
-            if (file) userHtml += `<br>[Allegato: ${file.name}]`;
-            userHtml += `</div>`;
-            chatBox.innerHTML += userHtml;
-
-            const formData = new FormData();
-            formData.append('message', message);
-            if (file) formData.append('file', file);
-
-            userInput.value = '';
-            fileInput.value = '';
-            fileNameDiv.textContent = '';
-            chatBox.innerHTML += `<div class="bot-msg"><b>> DM-OMEGA:</b> Analisi in corso nel Bunker Atomico...</div>`;
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            try {
-                const response = await fetch('/ask', { method: 'POST', body: formData });
-                const data = await response.json();
-                chatBox.lastElementChild.innerHTML = `<b>> DM-OMEGA:</b> ${data.reply.replace(/\n/g, '<br>')}`;
-            } catch (e) {
-                chatBox.lastElementChild.innerHTML = `<b>> DM-OMEGA:</b> Errore di connessione al Bunker Atomico. Render free dorme, riprova tra 50s.`;
-            }
-            
-            chatBox.scrollTop = chatBox.scrollHeight;
-            sendBtn.disabled = false;
-            sendBtn.textContent = 'INVIA AL BUNKER ATOMICO';
-        }
-    </script>
-</body>
-</html>
+if __name__ == '__main__':
+    app.run(debug=False, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
