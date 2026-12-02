@@ -32,8 +32,10 @@
         }
         button:hover { background: #fff; }
         button:disabled { background: #555; color: #999; cursor: not-allowed; }
-        #file-name { font-size: 0.7rem; color: #ff00ff; text-align: center; }
+        #file-name { font-size: 0.7rem; color: #ff00ff; text-align: center; min-height: 1rem; }
         .disclaimer { font-size: 0.7rem; color: #ff00ff; text-align: center; margin-top: 20px; max-width: 800px; }
+        .user-msg { color: #fff; margin-bottom: 10px; }
+        .bot-msg { color: #00ffff; margin-bottom: 15px; }
     </style>
 </head>
 <body>
@@ -69,19 +71,14 @@
         let recognition;
         let isRecording = false;
 
-        // 1. GESTIONE MICROFONO
+        // MICROFONO
         if ('webkitSpeechRecognition' in window) {
             recognition = new webkitSpeechRecognition();
             recognition.continuous = false;
             recognition.lang = 'it-IT';
             recognition.interimResults = false;
-            recognition.onresult = (event) => {
-                userInput.value += event.results[0][0].transcript;
-            };
-            recognition.onend = () => {
-                isRecording = false;
-                micBtn.textContent = '🎤 Microfono';
-            };
+            recognition.onresult = (event) => { userInput.value += event.results[0][0].transcript; };
+            recognition.onend = () => { isRecording = false; micBtn.textContent = '🎤 Microfono'; };
         } else {
             micBtn.disabled = true;
             micBtn.textContent = '🎤 Non supportato';
@@ -97,16 +94,12 @@
             }
         }
 
-        // 2. GESTIONE FILE
+        // FILE
         fileInput.onchange = () => {
-            if (fileInput.files.length > 0) {
-                fileNameDiv.textContent = `Allegato: ${fileInput.files[0].name}`;
-            } else {
-                fileNameDiv.textContent = '';
-            }
+            fileNameDiv.textContent = fileInput.files.length > 0 ? `Allegato: ${fileInput.files[0].name}` : '';
         };
 
-        // 3. INVIO MESSAGGIO
+        // INVIO
         async function sendMessage() {
             const message = userInput.value.trim();
             const file = fileInput.files[0];
@@ -115,9 +108,9 @@
             sendBtn.disabled = true;
             sendBtn.textContent = 'ELABORAZIONE...';
 
-            let userHtml = `<p style="color:#fff;"><b>> UTENTE:</b> ${message}`;
+            let userHtml = `<div class="user-msg"><b>> UTENTE:</b> ${message}`;
             if (file) userHtml += `<br>[Allegato: ${file.name}]`;
-            userHtml += `</p>`;
+            userHtml += `</div>`;
             chatBox.innerHTML += userHtml;
 
             const formData = new FormData();
@@ -127,15 +120,15 @@
             userInput.value = '';
             fileInput.value = '';
             fileNameDiv.textContent = '';
-            chatBox.innerHTML += `<p style="color:#ff00ff;"><b>> DM-OMEGA:</b> Analisi in corso nel Bunker Atomico...</p>`;
+            chatBox.innerHTML += `<div class="bot-msg"><b>> DM-OMEGA:</b> Analisi in corso nel Bunker Atomico...</div>`;
             chatBox.scrollTop = chatBox.scrollHeight;
 
             try {
                 const response = await fetch('/ask', { method: 'POST', body: formData });
                 const data = await response.json();
-                chatBox.lastChild.innerHTML = `<b>> DM-OMEGA:</b> ${data.reply.replace(/\n/g, '<br>')}`;
+                chatBox.lastElementChild.innerHTML = `<b>> DM-OMEGA:</b> ${data.reply.replace(/\n/g, '<br>')}`;
             } catch (e) {
-                chatBox.lastChild.innerHTML = `<b>> DM-OMEGA:</b> Errore di connessione al Bunker Atomico.`;
+                chatBox.lastElementChild.innerHTML = `<b>> DM-OMEGA:</b> Errore di connessione al Bunker Atomico. Render free dorme, riprova tra 50s.`;
             }
             
             chatBox.scrollTop = chatBox.scrollHeight;
