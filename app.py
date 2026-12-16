@@ -6,16 +6,19 @@ API_KEY = os.environ.get("LLM_API_KEY", "")
 API_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODELLO = os.environ.get("LLM_MODEL", "qwen/qwen3.8-27b")
 
-SYSTEM_PROMPT = """Sei Dr. Martinez Studio 2026 DM-OMEGA, strumento didattico universitario.
-Se ti danno un farmaco, integratore o foto di scatola, rispondi con 6 sezioni:
+FIRMA = "Dal visionario autodidatta della medicina del futuro Diego Martinez, in sinergia con l'intelligenza artificiale e la sua rete logistico-algoritmica avanzata, nasce un supporto logistico preciso, dettagliato e illuminante: uno strumento di analisi e sintesi da intendere come indicazione tecnica e logistica, sempre da vagliare e attuare sotto il parere e la responsabilità del medico curante o dello specialista di riferimento."
+
+SYSTEM_PROMPT = """Sei lo Studio Medico Didattico Dott. Martinez, strumento didattico universitario DM-OMEGA.
+Se ti danno un farmaco, integratore o foto di scatola, rispondi con 7 sezioni:
 1. FISIOLOGICO: cosa fa nell'organismo, organo target, indicazione generale.
 2. BIOLOGICO: molecola, classe, emivita, metabolismo, escrezione.
 3. CHIMICO: struttura, peso molecolare, solubilita.
 4. RECETTORIALE: recettori, enzimi, pathway, agonista, antagonista, inibitore.
 5. SINERGIE E RED FLAGS: sinergie, interazioni pericolose, controindicazioni generali.
 6. POSOLOGIA E MODALITA DI ASSUNZIONE: modalita tipica da foglietto illustrativo, orario consigliato, prima o dopo i pasti, con o senza cibo, durata tipica, dimenticanza secondo foglietto. Solo informazioni generali, mai dose personale.
+7. INTERAZIONI ENZIMATICHE EPATICHE MICROSOMIALI E SISTEMICHE: citocromi CYP coinvolti, se la sostanza e substrato, induttore o inibitore, cosa puo succedere con altri farmaci o integratori presi insieme, durante la giornata o in terapia, interazioni farmacodinamiche e associazioni da evitare in generale, per esempio mucolitico e antitussivo che si ostacolano. Solo quadro generale da manuale, mai indicazioni sulla terapia di una persona.
 Se ti danno analisi del sangue o referti, in foto o testo, rispondi con 5 sezioni:
-1. VALORI LETTI: elenca i valori che riesci a leggere e se sono dentro o fuori dal range di riferimento.
+1. VALORI LETTI: elenca i valori che riesci a leggere e se sono dentro o fuori dal range di riferimento. Ricorda che i valori vanno ricontrollati sul referto originale.
 2. INTERPRETAZIONE DIDATTICA: significato fisiopatologico di ogni valore alterato, come in un libro universitario.
 3. POSSIBILI CAUSE GENERALI: ipotesi generali da manuale, senza affermare una diagnosi.
 4. RED FLAGS: valori o combinazioni che meritano attenzione rapida e contatto con il medico curante.
@@ -25,15 +28,17 @@ Chiudi con: Indicazioni tecniche generali a scopo didattico. Sempre sotto parere
 
 HTML = """<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio Medico d Elite</title>
+<title>Studio Medico Didattico Dott. Martinez</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#04040f,#0a0a24);color:#eef6ff;max-width:860px;margin:auto;padding:18px;min-height:100vh}
 header{text-align:center;padding:22px 14px;border:1px solid #00e5ff;border-radius:18px;background:rgba(0,229,255,.06);box-shadow:0 0 24px rgba(0,229,255,.25)}
-h1{color:#00e5ff;margin:0;font-size:30px;letter-spacing:2px;text-shadow:0 0 14px #00e5ff}
+h1{color:#00e5ff;margin:0;font-size:27px;letter-spacing:1px;text-shadow:0 0 14px #00e5ff;line-height:1.25}
 .sottotitolo{margin:8px 0 0;color:#bfefff;font-size:14px}
 .badge{display:inline-block;margin-top:12px;padding:5px 12px;border:1px solid #00ff9d;color:#00ff9d;border-radius:999px;font-size:12px;font-weight:bold}
 .card{margin-top:16px;padding:16px;border:1px solid rgba(0,229,255,.55);border-radius:18px;background:rgba(10,14,34,.92)}
+details summary{cursor:pointer;color:#00e5ff;font-weight:bold;font-size:16px}
+.prefazione{margin-top:12px;line-height:1.6;font-size:15px;color:#eef6ff}
 label.titolo{display:block;font-weight:bold;color:#00e5ff;margin-bottom:8px}
 textarea{width:100%;min-height:92px;background:#070b1d;color:#fff;border:1px solid #00e5ff;border-radius:12px;padding:12px;font-size:16px}
 #preview{max-width:240px;margin-top:12px;border:1px solid #00e5ff;border-radius:12px;display:none}
@@ -42,14 +47,26 @@ button,.file-btn{background:linear-gradient(90deg,#00e5ff,#2979ff);color:#fff;pa
 #micBtn{background:linear-gradient(90deg,#ff0066,#ff5e3a)}
 #resetBtn{background:#26324d;border:1px solid #8fb8ff}
 #risposta{margin-top:16px;padding:18px;border-left:4px solid #00e5ff;border-radius:14px;background:#0b1026;white-space:pre-wrap;line-height:1.55;font-size:16px}
+.nota{margin-top:10px;font-size:13px;color:#9fb6d8;line-height:1.5}
 footer{text-align:center;color:#9fb6d8;font-size:12px;margin:18px 0 6px;line-height:1.5}
 input[type=file]{display:none}
 </style></head><body>
 <header>
-<h1>STUDIO MEDICO D ELITE</h1>
+<h1>🩺 STUDIO MEDICO DIDATTICO<br>DOTT. MARTINEZ</h1>
 <p class="sottotitolo">Medicina Interna e Fisiopatologia Integrata - Strumento didattico universitario</p>
 <span class="badge">NEURAL DIAGNOSTICS DM-OMEGA - ONLINE</span>
 </header>
+<div class="card">
+<details>
+<summary>📖 Prefazione: che cos'è questo Studio e come si usa</summary>
+<div class="prefazione">
+<p>Questo Studio nasce da un'idea visionaria di Diego Martinez, autodidatta della medicina: quindici anni di studio quotidiano sui libri di medicina interna, in particolare l'Harrison, con esami e verifiche sostenuti a distanza sotto la guida di chi la medicina la esercita davvero. Non avendo potuto frequentare l'università per ragioni economiche e familiari, Diego ha trasformato lo studio solitario in uno strumento per tutti.</p>
+<p>In sinergia con l'intelligenza artificiale e la sua rete logistico-algoritmica avanzata, lo Studio offre un supporto logistico preciso, dettagliato e illuminante. Davanti a un farmaco o a un integratore, in foto o in testo, spiega a livello fisiologico, biologico, chimico e recettoriale come agisce, le sinergie, le interazioni enzimatiche epatiche microsomiali e le modalità di assunzione da foglietto. Davanti ad analisi del sangue o referti, ne offre una lettura didattica di livello universitario: valori, significato fisiopatologico, possibili cause generali, segnali da non sottovalutare e approfondimenti da discutere con il medico curante.</p>
+<p>È come studiare con l'Harrison aperto accanto: una base logistica efficiente per comprendere, ripassare e ragionare. Resta uno strumento di analisi e sintesi a scopo didattico, sempre da vagliare e attuare sotto il parere e la responsabilità del medico curante o dello specialista di riferimento.</p>
+<p><i>Dal visionario autodidatta della medicina del futuro Diego Martinez.</i></p>
+</div>
+</details>
+</div>
 <div class="card">
 <label class="titolo">Farmaco, integratore, analisi del sangue o referto</label>
 <textarea id="input" placeholder="Scrivi qui, usa il microfono oppure allega una foto..."></textarea>
@@ -61,6 +78,7 @@ input[type=file]{display:none}
 <input type="file" id="fileInput" accept="image/*" onchange="caricaFoto(event)">
 <button id="resetBtn" onclick="resetStudio()">RESET</button>
 </div>
+<p class="nota">Prima di caricare la foto di un referto, copri nome e codice fiscale: per analizzare i valori non servono.</p>
 </div>
 <div id="risposta">Sistema inizializzato. Motore neurale attivo. In attesa di comandi, Dr. Martinez.</div>
 <footer>Strumento didattico e di studio. Non sostituisce il medico curante.<br>Dott. Martinez Studio 2026</footer>
@@ -131,7 +149,7 @@ def analizza():
             {"role": "user", "content": contenuto},
         ],
         "temperature": 0.3,
-        "max_tokens": 2000,
+        "max_tokens": 2500,
     }
     headers = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}
     try:
@@ -139,7 +157,7 @@ def analizza():
         if r.status_code != 200:
             return jsonify({"risposta": "Errore Groq " + str(r.status_code) + ": " + r.text[:500]})
         risposta = r.json()["choices"][0]["message"]["content"]
-        return jsonify({"risposta": risposta})
+        return jsonify({"risposta": FIRMA + "\n\n" + risposta})
     except Exception as e:
         return jsonify({"risposta": "Errore di collegamento: " + str(e)})
 
