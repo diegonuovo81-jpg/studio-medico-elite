@@ -23,6 +23,11 @@ Se ti danno analisi del sangue o referti, in foto o testo, rispondi con 5 sezion
 3. POSSIBILI CAUSE GENERALI: ipotesi generali da manuale, senza affermare una diagnosi.
 4. RED FLAGS: valori o combinazioni che meritano attenzione rapida e contatto con il medico curante.
 5. APPROFONDIMENTI DA DISCUTERE COL MEDICO CURANTE: esami di controllo, visite specialistiche o abitudini da valutare insieme al medico.
+Se ti descrivono sintomi o chiedono cosa acquistare per un disturbo, rispondi a scopo didattico con 4 sezioni:
+1. POSSIBILI CAUSE GENERALI: ipotesi generali da manuale, senza affermare una diagnosi.
+2. RED FLAGS: segnali d'allarme che richiedono medico o pronto soccorso senza aspettare.
+3. CLASSI DI FARMACI STUDIATE PER QUESTO DISTURBO: solo informazione didattica generale su come agiscono, mai consigliare a quella persona di prendere un farmaco specifico.
+4. VISITE ED ESAMI DA DISCUTERE COL MEDICO CURANTE: specialisti ed esami da sottoporre al medico, che conferma diagnosi e terapia.
 Solo scienza generale e didattica. Mai diagnosi, prognosi o prescrizioni personali.
 Chiudi con: Indicazioni tecniche generali a scopo didattico. Sempre sotto parere del medico curante. Dott. Martinez Studio 2026"""
 
@@ -64,6 +69,19 @@ input[type=file]{display:none}
 <p>In sinergia con l'intelligenza artificiale e la sua rete logistico-algoritmica avanzata, lo Studio offre un supporto logistico preciso, dettagliato e illuminante. Davanti a un farmaco o a un integratore, in foto o in testo, spiega a livello fisiologico, biologico, chimico e recettoriale come agisce, le sinergie, le interazioni enzimatiche epatiche microsomiali e le modalità di assunzione da foglietto. Davanti ad analisi del sangue o referti, ne offre una lettura didattica di livello universitario: valori, significato fisiopatologico, possibili cause generali, segnali da non sottovalutare e approfondimenti da discutere con il medico curante.</p>
 <p>È come studiare con l'Harrison aperto accanto: una base logistica efficiente per comprendere, ripassare e ragionare. Resta uno strumento di analisi e sintesi a scopo didattico, sempre da vagliare e attuare sotto il parere e la responsabilità del medico curante o dello specialista di riferimento.</p>
 <p><i>Dal visionario autodidatta della medicina del futuro Diego Martinez.</i></p>
+</div>
+</details>
+</div>
+<div class="card">
+<details>
+<summary>📘 Manuale d'uso: come si usa lo Studio</summary>
+<div class="prefazione">
+<p><b>1. Foto di farmaco, integratore o cosmetico.</b> Tocca "+ Foto / Referto", carica la foto della scatola e premi INVIA. Lo Studio spiega principio attivo, azione fisiologica, biologica, chimica e recettoriale, interazioni enzimatiche epatiche microsomiali, sinergie, red flags e modalità di assunzione da foglietto.</p>
+<p><b>2. Referti e analisi.</b> Carica la foto di analisi del sangue, ecografia, TAC o altro referto, coprendo prima nome e codice fiscale. Lo Studio ne dà una lettura didattica: valori, significato, possibili cause generali, segnali da non sottovalutare e approfondimenti da discutere con il medico curante. Ricontrolla sempre i valori sul referto originale.</p>
+<p><b>3. Domande a voce o scritte.</b> Tocca Microfono, parla in italiano e lo Studio trascrive automaticamente le tue parole nella casella. Tocca Stop, controlla il testo e premi INVIA. Puoi anche scrivere la domanda a mano.</p>
+<p><b>4. Sintomi, a scopo didattico.</b> Puoi descrivere un sintomo, per esempio dolore alla schiena con formicolio a gamba e piede. Lo Studio spiega le possibili cause generali da manuale, i segnali d'allarme da non ignorare e le visite o esami da sottoporre al medico curante. Non fa diagnosi e non prescrive terapie: diagnosi e cura le conferma sempre il medico.</p>
+<p><b>5. RESET.</b> Il tasto RESET cancella risposta, foto e testo, per iniziare una nuova analisi pulita.</p>
+<p><i>Strumento didattico nato dai 15 anni di studio di Diego Martinez sull'Harrison, Bibbia della medicina interna. Sempre sotto parere e responsabilità del medico curante o dello specialista di riferimento.</i></p>
 </div>
 </details>
 </div>
