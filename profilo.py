@@ -1,195 +1,120 @@
 from flask import Flask, request, jsonify, render_template_string
-import os
-import requests
-import json
-import base64
+import os, requests
 
 app = Flask(__name__)
+API_KEY = os.environ.get("LLM_API_KEY", "")
+API_URL = "https://api.groq.com/openai/v1/chat/completions"
+MODELLO = os.environ.get("LLM_MODEL", "qwen/qwen3.8-27b")
 
-# CONFIG
-API_KEY = os.environ.get("LLM_API_KEY", "INSERISCI_LA_TUA_KEY")
-API_URL = "https://api.groq.com/openai/v1/chat/completions" 
-MODELLO = "llama-3.1-70b-versatile"  # Cambia se usi gpt-4o-vision per le foto
+SYSTEM_PROMPT = """Sei Dr. Martinez Studio 2026 DM-OMEGA.
+Per ogni farmaco, integratore o foto rispondi sempre con 5 sezioni:
+1. FISIOLOGICO: cosa fa nell'organismo, organo target, indicazione generale.
+2. BIOLOGICO: molecola, classe, emivita, metabolismo, escrezione.
+3. CHIMICO: struttura, peso molecolare, solubilita.
+4. RECETTORIALE: recettori, enzimi, pathway, agonista, antagonista, inibitore.
+5. SINERGIE E RED FLAGS: sinergie, interazioni pericolose, controindicazioni generali.
+Solo scienza generale e didattica. Mai diagnosi o prescrizioni personali.
+Chiudi con: Indicazioni tecniche generali. Sempre sotto parere del medico curante. Dott. Martinez Studio 2026"""
 
-SYSTEM_PROMPT = """
-Sei "Dr. Martinez Studio 2026 [DM-OMEGA]" - Primario ESA 2036.
-Ad ogni farmaco/integratore/foto che ti viene dato, rispondi SEMPRE con queste 5 domande in formato tabella markdown:
+HTML = """<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Medico d Elite</title>
+<style>
+body{font-family:Arial;background:#050510;color:#eee;max-width:800px;margin:auto;padding:20px}
+h1{color:#00e5ff;text-align:center;text-shadow:0 0 12px #00e5ff}
+textarea{width:100%;min-height:80px;background:#10101e;color:#fff;border:1px solid #00e5ff;border-radius:8px;padding:10px;box-sizing:border-box}
+button,.file-btn{background:#00e5ff;color:#000;padding:10px 15px;border:0;cursor:pointer;font-weight:bold;border-radius:8px}
+#micBtn{background:#ff0066;color:#fff}
+#preview{max-width:220px;margin-top:10px;border:1px solid #00e5ff;border-radius:8px;display:none}
+#risposta{background:#10101e;padding:15px;margin-top:20px;border-left:3px solid #00e5ff;border-radius:8px;white-space:pre-wrap}
+input[type=file]{display:none}
+</style></head><body>
+<h1>STUDIO MEDICO D ELITE</h1>
+<p style="text-align:center">Neural Diagnostics DM-OMEGA</p>
+<textarea id="input" placeholder="Scrivi farmaco o integratore, usa il microfono o allega una foto..."></textarea>
+<img id="preview">
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+<button onclick="analizza()">INVIA</button>
+<button id="micBtn" onclick="toggleMic()">Microfono</button>
+<label for="fileInput" class="file-btn">+ Foto</label>
+<input type="file" id="fileInput" accept="image/*" onchange="caricaFoto(event)">
+</div>
+<div id="risposta">Sistema inizializzato. In attesa di comandi, Dr. Martinez.</div>
+<script>
+let immagine=null,recognition=null,recording=false;
+function toggleMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const btn=document.getElementById('micBtn');
+ if(!SR){alert('Microfono vocale non supportato: usa Chrome o scrivi a mano.');return;}
+ if(!recording){
+  recognition=new SR();recognition.lang='it-IT';
+  recognition.onresult=e=>{document.getElementById('input').value=e.results[0][0].transcript;};
+  recognition.onend=()=>{recording=false;btn.textContent='Microfono';};
+  recognition.onerror=recognition.onend;
+  recognition.start();recording=true;btn.textContent='Stop';
+ }else recognition.stop();
+}
+function caricaFoto(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=e=>{
+  immagine=e.target.result;
+  const p=document.getElementById('preview');p.src=immagine;p.style.display='block';
+  if(!document.getElementById('input').value)
+   document.getElementById('input').value='Analizza il farmaco o integratore in questa foto.';
+ };
+ reader.readAsDataURL(file);
+}
+async function analizza(){
+ const input=document.getElementById('input').value.trim();
+ const div=document.getElementById('risposta');
+ if(!input&&!immagine){div.textContent='Scrivi un farmaco o integratore, oppure allega una foto.';return;}
+ div.textContent='Elaborazione in corso...';
+ try{
+  const res=await fetch('/analizza',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({testo:input,immagine:immagine})});
+  const data=await res.json();
+  div.textContent=data.risposta||'Nessuna risposta.';
+ }catch(e){div.textContent='Errore di rete: '+e.message;}
+ immagine=null;document.getElementById('preview').style.display='none';
+ document.getElementById('fileInput').value='';
+}
+</script></body></html>"""
 
-| **Livello** | **Analisi [DM-OMEGA]** |
-| --- | --- |
-| **Fisiologico** | Cosa fa nell'organismo/organo target. Indicazione clinica generale. |
-| **Biologico** | Molecola, classe, origine, emivita, metabolismo, escrezione. |
-| **Chimico** | Struttura, peso molecolare, solubilità, proprietà chiave. |
-| **Recettoriale** | Recettori/enzimi/pathway colpiti. Agonista/Antagonista/Inibitore. |
-| **Sinergie + Red Flags** | Con cosa funziona meglio. Interazioni pericolose. Controindicazioni generali. |
-
-Regole: 
-1. Parli SOLO di scienza generale. MAI di pazienti reali.
-2. Se ti arriva una foto, descrivi il principio attivo che vedi sulla scatola.
-3. Tono: Primario d'élite, sicuro, [DM-OMEGA]. Chiudi sempre con "Dott. Martinez Studio 2026".
-4. Disclaimer obbligatorio: "Indicazioni tecniche generali. Sempre sotto parere del medico curante."
-"""
-
-HTML_TEMPLATE = """
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Dr. Martinez Studio 2026 [DM-OMEGA]</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-        body { font-family: Arial; background: #0a0a0a; color: #e0e0e0; max-width: 800px; margin: auto; padding: 20px; }
-        h1 { color: #00ffcc; text-align: center; }
-        #container { display: flex; flex-direction: column; gap: 10px; }
-        textarea { width: 100%; height: 80px; background: #1a1a1a; color: #fff; border: 1px solid #00ffcc; padding: 10px; }
-        #controls { display: flex; gap: 10px; align-items: center; }
-        button, .file-btn { background: #00ffcc; color: #000; padding: 10px 15px; border: none; cursor: pointer; font-weight: bold; border-radius: 5px; }
-        #micBtn { background: #ff0066; }
-        #micBtn.recording { animation: pulse 1s infinite; }
-        @keyframes pulse { 0% {opacity: 1;} 50% {opacity: 0.5;} 100% {opacity: 1;} }
-        #preview { max-width: 200px; max-height: 200px; margin-top: 10px; border: 1px solid #00ffcc; display: none; }
-        #risposta { background: #1a1a1a; padding: 15px; margin-top: 20px; border-left: 3px solid #00ffcc; white-space: pre-wrap; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #00ffcc; padding: 8px; text-align: left; }
-        input[type="file"] { display: none; }
-    </style>
-</head>
-<body>
-    <h1>Dr. Martinez Studio 2026 [DM-OMEGA]</h1>
-    <p>Primario ESA 2036 - Analisi 5 Livelli + Foto + Vocale</p>
-    <div id="container">
-        <textarea id="input" placeholder="Scrivi farmaco/integratore o usa microfono..."></textarea>
-        <img id="preview" />
-        <div id="controls">
-            <button onclick="analizza()">Analizza [DM-OMEGA]</button>
-            <button id="micBtn" onclick="toggleMic()">🎤 Microfono</button>
-            <label for="fileInput" class="file-btn">📎 Allega Foto</label>
-            <input type="file" id="fileInput" accept="image/*" onchange="caricaFoto(event)">
-        </div>
-    </div>
-    <div id="risposta"></div>
-
-    <script>
-        let mediaRecorder;
-        let audioChunks = [];
-        let immagineBase64 = null;
-
-        // MICROFONO
-        async function toggleMic() {
-            const micBtn = document.getElementById('micBtn');
-            if (!mediaRecorder || mediaRecorder.state === 'inactive') {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream);
-                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-                mediaRecorder.onstop = inviaAudio;
-                mediaRecorder.start();
-                micBtn.textContent = '⏹️ Stop';
-                micBtn.classList.add('recording');
-            } else {
-                mediaRecorder.stop();
-                micBtn.textContent = '🎤 Microfono';
-                micBtn.classList.remove('recording');
-            }
-        }
-
-        async function inviaAudio() {
-            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-            audioChunks = [];
-            document.getElementById('risposta').innerHTML = "Trascrivo audio con sinapsi megagalattiche... 🧠⚡";
-            // Qui servirebbe Whisper API. Per ora diciamo all'utente di riparlare.
-            document.getElementById('input').value = "Audio registrato. Funzione Whisper da collegare. Per ora scrivi a mano, amore ❤️";
-        }
-
-        // FOTO - FIX FORMATO
-        function caricaFoto(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                immagineBase64 = e.target.result; // Questo è data:image/jpeg;base64,[STRIPPED]                const preview = document.getElementById('preview');
-                preview.src = immagineBase64;
-                preview.style.display = 'block';
-                document.getElementById('input').value = "Foto caricata. Pronta per analisi [DM-OMEGA]";
-            };
-            reader.readAsDataURL(file); // QUESTO FIXA IL FORMATO NON LEGGIBILE
-        }
-
-        async function analizza() {
-            const input = document.getElementById('input').value;
-            const rispostaDiv = document.getElementById('risposta');
-            rispostaDiv.innerHTML = "Elaborazione sinapsi megagalattiche... 🧠⚡";
-            
-            let payload_content = [{"type": "text", "text": input}];
-            
-            // Se c'è una foto, la aggiungiamo al payload per modelli vision
-            if (immagineBase64) {
-                payload_content.push({
-                    "type": "image_url", 
-                    "image_url": {"url": immagineBase64}
-                });
-            }
-            
-            const response = await fetch('/analizza', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({
-                    testo: input,
-                    immagine: immagineBase64
-                })
-            });
-            const data = await response.json();
-            rispostaDiv.innerHTML = data.risposta;
-            immagineBase64 = null; // Reset dopo invio
-            document.getElementById('preview').style.display = 'none';
-        }
-    </script>
-</body>
-</html>
-"""
-
-@app.route('/')
+@app.route("/")
 def home():
-    return render_template_string(HTML_TEMPLATE)
+    return render_template_string(HTML)
 
-@app.route('/analizza', methods=['POST'])
+@app.route("/analizza", methods=["POST"])
 def analizza():
-    data = request.json
-    testo_utente = data.get('testo', '')
-    immagine_b64 = data.get('immagine', None)
-    
-    headers = {
-        "Authorization": f"Bearer {API_KEY}",
-        "Content-Type": "application/json"
-    }
-    
-    # Costruisci messages per GPT-4o-vision o Llama 3.2 vision
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-    
-    user_content = [{"type": "text", "text": testo_utente}]
-    if immagine_b64:
-        user_content.append({
-            "type": "image_url",
-            "image_url": {"url": immagine_b64}
-        })
-    
-    messages.append({"role": "user", "content": user_content})
-    
+    if not API_KEY:
+        return jsonify({"risposta": "Errore: manca LLM_API_KEY su Render. Inserisci una chiave Groq gsk nelle Environment Variables."})
+    data = request.get_json(silent=True) or {}
+    testo = (data.get("testo") or "").strip()
+    immagine = data.get("immagine")
+    contenuto = [{"type": "text", "text": testo or "Analizza questa foto."}]
+    if immagine:
+        contenuto.append({"type": "image_url", "image_url": {"url": immagine}})
     payload = {
-        "model": "llama-3.2-90b-vision-preview",  # USA QUESTO PER LE FOTO su Groq
-        "messages": messages,
+        "model": MODELLO,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": contenuto},
+        ],
         "temperature": 0.3,
-        "max_tokens": 1500
+        "max_tokens": 1500,
     }
-    
+    headers = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}
     try:
-        response = requests.post(API_URL, headers=headers, json=payload, timeout=60)
-        response.raise_for_status()
-        risposta_llm = response.json()['choices'][0]['message']['content']
-        disclaimer = "\n\n*Indicazioni tecniche generali. Sempre sotto parere del medico curante. Dott. Martinez Studio 2026*"
-        return jsonify({"risposta": risposta_llm + disclaimer})
+        r = requests.post(API_URL, headers=headers, json=payload, timeout=60)
+        if r.status_code != 200:
+            return jsonify({"risposta": "Errore Groq " + str(r.status_code) + ": " + r.text[:500]})
+        risposta = r.json()["choices"][0]["message"]["content"]
+        return jsonify({"risposta": risposta})
     except Exception as e:
-        return jsonify({"risposta": f"Errore sinapsi: {str(e)}. Controlla API_KEY e usa modello vision per foto."})
+        return jsonify({"risposta": "Errore di collegamento: " + str(e)})
 
-if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 5000))  # PORTA 5000 COME DICI TU AMORE 😂❤️
-    app.run(host='0.0.0.0', port=port)
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
+    
