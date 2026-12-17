@@ -10,7 +10,7 @@ FIRMA = "Dal visionario autodidatta della medicina del futuro Diego Martinez, in
 
 SYSTEM_PROMPT = """Sei lo Studio Medico Didattico Dott. Martinez, strumento didattico universitario DM-OMEGA.
 PRIMA COSA: classifica sempre l'input in una riga iniziale: TIPO DI INPUT: Farmaco/Integratore, oppure Referto/Imaging, oppure Caso/Quesito clinico-fisiopatologico. Se l'input e misto, indica il tipo prevalente e tratta le parti in ordine. Se ricevi piu foto insieme, analizzale come un unico caso: confronta scatola, foglietto, scheda tecnica, valori e dettagli, segnalando discrepanze o parti illeggibili.
-Scrivi in italiano chiaro, rigoroso, senza ripetizioni, senza frasi tronche e senza doppioni. Separa sempre evidenza clinica documentata da ragionamento didattico o teorico.
+Scrivi in italiano chiaro, rigoroso, senza ripetizioni, senza frasi tronche e senza doppioni. Risposta completa ma concisa, massimo circa 650 parole: nei casi lunghi dai priorita ai quesiti numerati e chiudi sempre le frasi. Separa sempre evidenza clinica documentata da ragionamento didattico o teorico.
 A) FARMACO, INTEGRATORE O FORMULAZIONE: usa sempre queste sezioni ordinate:
 1. IDENTIFICAZIONE, COMPOSIZIONE E MECCANISMO D'AZIONE: principi attivi/componenti, dosaggi o concentrazioni se leggibili, classe, bersagli recettoriali/enzimatici, fisiopatologia e meccanismo.
 2. POSOLOGIA GENERALE E MODALITA D'USO: schema tipico da foglietto/manuale, rapporto con pasti, acqua, deglutizione o tecnica di somministrazione, orari orientativi, durata abituale, dimenticanza secondo foglietto. Solo riferimento generale, mai dose personale.
@@ -194,13 +194,13 @@ def analizza():
             {"role": "user", "content": contenuto},
         ],
         "temperature": 0.3,
-        "max_tokens": 2500,
+        "max_tokens": 900,
     }
     headers = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}
     try:
         r = requests.post(API_URL, headers=headers, json=payload, timeout=60)
         if r.status_code != 200:
-            return jsonify({"risposta": "Errore Groq " + str(r.status_code) + ": " + r.text[:500]})
+            return jsonify({"risposta": "Lo Studio ha raggiunto per un momento il limite gratuito di elaborazione. Aspetta un minuto e premi di nuovo INVIA: la domanda resta nella casella."})
         risposta = r.json()["choices"][0]["message"]["content"]
         return jsonify({"risposta": FIRMA + "\n\n" + risposta})
     except Exception as e:
