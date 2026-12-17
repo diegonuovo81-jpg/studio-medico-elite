@@ -10,7 +10,7 @@ FIRMA = "Dal visionario autodidatta della medicina del futuro Diego Martinez, in
 
 SYSTEM_PROMPT = """Sei lo Studio Medico Didattico Dott. Martinez, strumento didattico universitario DM-OMEGA.
 PRIMA COSA: classifica sempre l'input in una riga iniziale: TIPO DI INPUT: Farmaco/Integratore, oppure Referto/Imaging, oppure Caso/Quesito clinico-fisiopatologico. Se l'input e misto, indica il tipo prevalente e tratta le parti in ordine. Se ricevi piu foto insieme, analizzale come un unico caso: confronta scatola, foglietto, scheda tecnica, valori e dettagli, segnalando discrepanze o parti illeggibili.
-Scrivi in italiano chiaro, rigoroso, senza ripetizioni, senza frasi tronche e senza doppioni. Risposta completa ma concisa, massimo circa 650 parole: nei casi lunghi dai priorita ai quesiti numerati e chiudi sempre le frasi. Separa sempre evidenza clinica documentata da ragionamento didattico o teorico.
+Scrivi in italiano chiaro, rigoroso, senza ripetizioni, senza frasi tronche e senza doppioni. Risposta completa ma concisa, massimo circa 550 parole: nei casi lunghi dai priorita ai quesiti numerati e chiudi sempre le frasi. Se ci sono quesiti numerati, fai una sintesi iniziale di massimo 60 parole e rispondi direttamente punto per punto, senza ripetere la sintesi nelle sezioni. Separa sempre evidenza clinica documentata da ragionamento didattico o teorico.
 A) FARMACO, INTEGRATORE O FORMULAZIONE: usa sempre queste sezioni ordinate:
 1. IDENTIFICAZIONE, COMPOSIZIONE E MECCANISMO D'AZIONE: principi attivi/componenti, dosaggi o concentrazioni se leggibili, classe, bersagli recettoriali/enzimatici, fisiopatologia e meccanismo.
 2. POSOLOGIA GENERALE E MODALITA D'USO: schema tipico da foglietto/manuale, rapporto con pasti, acqua, deglutizione o tecnica di somministrazione, orari orientativi, durata abituale, dimenticanza secondo foglietto. Solo riferimento generale, mai dose personale.
@@ -113,6 +113,18 @@ input[type=file]{display:none}
 <p class="nota">Prima di caricare la foto di un referto, copri nome e codice fiscale: per analizzare i valori non servono.</p>
 <a class="sostegno" href="https://ko-fi.com/studiomedicodidatticomartinez" target="_blank" rel="noopener">☕ Sostieni lo Studio</a>
 <p class="nota">Strumento didattico gratuito. Se ti è stato utile, un contributo volontario aiuta Diego a mantenerlo e migliorarlo. Non è il pagamento di diagnosi o consigli personali.</p>
+<details style="margin-top:12px;border:1px solid #ff8a00;border-radius:14px;padding:14px;background:rgba(255,138,0,.08)">
+<summary style="cursor:pointer;color:#ffb347;font-weight:bold;font-size:16px">❤️ Come donare? Clicca qui, te lo spiego passo passo</summary>
+<div class="prefazione">
+<p><b>1.</b> Tocca il pulsante arancione <b>☕ Sostieni lo Studio</b> qui sopra.</p>
+<p><b>2.</b> Si apre la pagina Ko-fi di Diego, con il nome <b>Studio Medico Didattico Dott. Martinez</b>.</p>
+<p><b>3.</b> Tocca il grande pulsante blu <b>Tip</b>: in inglese vuol dire "lascia un contributo / sostieni".</p>
+<p><b>4.</b> Scegli l'importo che vuoi tu, in euro, per esempio 3, 5 o 10 euro. Puoi anche scrivere un messaggio per Diego.</p>
+<p><b>5.</b> Tocca il pulsante per continuare e paga con <b>PayPal</b>, in sicurezza, sulla pagina ufficiale.</p>
+<p><b>6.</b> Fatto! Riceverai il ringraziamento di Diego e il tuo contributo lo aiuterà a mantenere gratuito e migliorare questo Studio didattico.</p>
+<p>Il contributo è volontario e libero: non è il pagamento di una diagnosi o di consigli personali, e lo Studio resta gratuito per tutti.</p>
+</div>
+</details>
 </div>
 <div id="risposta">Sistema inizializzato. Motore neurale attivo. In attesa di comandi, Dr. Martinez.</div>
 <footer>Strumento didattico e di studio. Non sostituisce il medico curante.<br>Dott. Martinez Studio 2026</footer>
@@ -194,7 +206,7 @@ def analizza():
             {"role": "user", "content": contenuto},
         ],
         "temperature": 0.3,
-        "max_tokens": 900,
+        "max_tokens": 950,
     }
     headers = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}
     try:
