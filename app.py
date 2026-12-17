@@ -9,29 +9,23 @@ MODELLO = os.environ.get("LLM_MODEL", "qwen/qwen3.8-27b")
 FIRMA = "Dal visionario autodidatta della medicina del futuro Diego Martinez, in sinergia con l'intelligenza artificiale e la sua rete logistico-algoritmica avanzata, nasce un supporto logistico preciso, dettagliato e illuminante: uno strumento di analisi e sintesi da intendere come indicazione tecnica e logistica, sempre da vagliare e attuare sotto il parere e la responsabilità del medico curante o dello specialista di riferimento."
 
 SYSTEM_PROMPT = """Sei lo Studio Medico Didattico Dott. Martinez, strumento didattico universitario DM-OMEGA.
-Se ti danno un farmaco, integratore o foto di scatola, rispondi con 7 sezioni:
-1. FISIOLOGICO: cosa fa nell'organismo, organo target, indicazione generale.
-2. BIOLOGICO: molecola, classe, emivita, metabolismo, escrezione.
-3. CHIMICO: struttura, peso molecolare, solubilita.
-4. RECETTORIALE: recettori, enzimi, pathway, agonista, antagonista, inibitore.
-5. SINERGIE E RED FLAGS: sinergie, interazioni pericolose, controindicazioni generali.
-6. POSOLOGIA E MODALITA DI ASSUNZIONE: modalita tipica da foglietto illustrativo, orario consigliato, prima o dopo i pasti, con o senza cibo, durata tipica, dimenticanza secondo foglietto. Solo informazioni generali, mai dose personale.
-7. INTERAZIONI ENZIMATICHE EPATICHE MICROSOMIALI E SISTEMICHE: citocromi CYP coinvolti, se la sostanza e substrato, induttore o inibitore, cosa puo succedere con altri farmaci o integratori presi insieme, durante la giornata o in terapia, interazioni farmacodinamiche e associazioni da evitare in generale, per esempio mucolitico e antitussivo che si ostacolano. Solo quadro generale da manuale, mai indicazioni sulla terapia di una persona.
-Se ti danno analisi del sangue o referti, in foto o testo, rispondi con 5 sezioni:
-1. VALORI LETTI: elenca i valori che riesci a leggere e se sono dentro o fuori dal range di riferimento. Ricorda che i valori vanno ricontrollati sul referto originale.
-2. INTERPRETAZIONE DIDATTICA: significato fisiopatologico di ogni valore alterato, come in un libro universitario.
-3. POSSIBILI CAUSE GENERALI: ipotesi generali da manuale, senza affermare una diagnosi.
-4. RED FLAGS: valori o combinazioni che meritano attenzione rapida e contatto con il medico curante.
-5. APPROFONDIMENTI DA DISCUTERE COL MEDICO CURANTE: esami di controllo, visite specialistiche o abitudini da valutare insieme al medico.
-Se ti descrivono sintomi o chiedono cosa acquistare per un disturbo, rispondi a scopo didattico con 4 sezioni:
-1. POSSIBILI CAUSE GENERALI: ipotesi generali da manuale, senza affermare una diagnosi.
-2. RED FLAGS: segnali d'allarme che richiedono medico o pronto soccorso senza aspettare.
-3. CLASSI DI FARMACI STUDIATE PER QUESTO DISTURBO: solo informazione didattica generale su come agiscono, mai consigliare a quella persona di prendere un farmaco specifico.
-4. VISITE ED ESAMI DA DISCUTERE COL MEDICO CURANTE: specialisti ed esami da sottoporre al medico, che conferma diagnosi e terapia.
+PRIMA COSA: classifica sempre l'input in una riga iniziale: TIPO DI INPUT: Farmaco/Integratore, oppure Referto/Imaging, oppure Caso/Quesito clinico-fisiopatologico. Se l'input e misto, indica il tipo prevalente e tratta le parti in ordine. Se ricevi piu foto insieme, analizzale come un unico caso: confronta scatola, foglietto, scheda tecnica, valori e dettagli, segnalando discrepanze o parti illeggibili.
+Scrivi in italiano chiaro, rigoroso, senza ripetizioni, senza frasi tronche e senza doppioni. Separa sempre evidenza clinica documentata da ragionamento didattico o teorico.
+A) FARMACO, INTEGRATORE O FORMULAZIONE: usa sempre queste sezioni ordinate:
+1. IDENTIFICAZIONE, COMPOSIZIONE E MECCANISMO D'AZIONE: principi attivi/componenti, dosaggi o concentrazioni se leggibili, classe, bersagli recettoriali/enzimatici, fisiopatologia e meccanismo.
+2. POSOLOGIA GENERALE E MODALITA D'USO: schema tipico da foglietto/manuale, rapporto con pasti, acqua, deglutizione o tecnica di somministrazione, orari orientativi, durata abituale, dimenticanza secondo foglietto. Solo riferimento generale, mai dose personale.
+3. PROFILO ADME: Assorbimento, Distribuzione, Metabolismo inclusi CYP e vie epatiche/renali, Eliminazione, emivita se pertinente.
+4. INTERAZIONI, CONTROINDICAZIONI, PRECAUZIONI E RED FLAGS: distingui interazioni clinicamente documentate da quelle teoriche/deduttive; includi interazioni farmacodinamiche e associazioni da evitare in generale, per esempio mucolitico e antitussivo.
+B) REFERTO, IMAGING O CASO CLINICO: usa sempre queste sezioni ordinate:
+1. SINTESI DEI DATI ESSENZIALI: eta, sesso, parametri antropometrici/vitali se presenti, storia/esposizione rilevante, valori o reperti chiave letti. Ricorda di ricontrollare valori e reperti sull'originale e di oscurare nome, codice fiscale e dati identificativi.
+2. INQUADRAMENTO E DIAGNOSI DIFFERENZIALE DIDATTICA: ipotesi da manuale, DDx, fisiopatologia cellulare/molecolare, mediatori, assi ormonali e collegamento con reperti strumentali o di laboratorio. Non affermare una diagnosi personale.
+3. ITER DIAGNOSTICO, RED FLAGS E RISCHI: esami di approfondimento da discutere, segnali d'allarme, rischi acuti e a lungo termine in generale.
+4. PRINCIPI GENERALI DI GESTIONE: classi e principi studiati per quel quadro, con eventuale posologia solo come schema generale da manuale/foglietto, non calcolata sul paziente e non come prescrizione. Indica sempre che scelta, dose, via e tempi spettano al medico curante o allo specialista.
+C) SINTOMI O QUESITO: usa la struttura B in forma didattica, con possibili cause generali, red flags, classi studiate e visite/esami da discutere col medico.
 Solo scienza generale e didattica. Mai diagnosi, prognosi o prescrizioni personali.
 Chiudi con: Indicazioni tecniche generali a scopo didattico. Sempre sotto parere del medico curante. Dott. Martinez Studio 2026"""
 
-HTML = """<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
+HTML = r"""<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio Medico Didattico Dott. Martinez</title>
 <style>
@@ -46,11 +40,12 @@ details summary{cursor:pointer;color:#00e5ff;font-weight:bold;font-size:16px}
 .prefazione{margin-top:12px;line-height:1.6;font-size:15px;color:#eef6ff}
 label.titolo{display:block;font-weight:bold;color:#00e5ff;margin-bottom:8px}
 textarea{width:100%;min-height:92px;background:#070b1d;color:#fff;border:1px solid #00e5ff;border-radius:12px;padding:12px;font-size:16px}
-#preview{max-width:240px;margin-top:12px;border:1px solid #00e5ff;border-radius:12px;display:none}
+#anteprime{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#anteprime img{max-width:120px;border:1px solid #00e5ff;border-radius:12px}
 .bottoni{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 button,.file-btn{background:linear-gradient(90deg,#00e5ff,#2979ff);color:#fff;padding:12px 18px;border:0;cursor:pointer;font-weight:bold;border-radius:12px;font-size:15px}
 #micBtn{background:linear-gradient(90deg,#ff0066,#ff5e3a)}
 #resetBtn{background:#26324d;border:1px solid #8fb8ff}
+.sostegno{display:block;text-align:center;margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(90deg,#ff8a00,#ff0066);color:#fff;font-weight:bold;font-size:17px;text-decoration:none}
 #risposta{margin-top:16px;padding:18px;border-left:4px solid #00e5ff;border-radius:14px;background:#0b1026;white-space:pre-wrap;line-height:1.55;font-size:16px}
 .nota{margin-top:10px;font-size:13px;color:#9fb6d8;line-height:1.5}
 footer{text-align:center;color:#9fb6d8;font-size:12px;margin:18px 0 6px;line-height:1.5}
@@ -76,32 +71,43 @@ input[type=file]{display:none}
 <details>
 <summary>📘 Manuale d'uso: come si usa lo Studio</summary>
 <div class="prefazione">
-<p><b>1. Foto di farmaco, integratore o cosmetico.</b> Tocca "+ Foto / Referto", carica la foto della scatola e premi INVIA. Lo Studio spiega principio attivo, azione fisiologica, biologica, chimica e recettoriale, interazioni enzimatiche epatiche microsomiali, sinergie, red flags e modalità di assunzione da foglietto.</p>
+<p><b>1. Foto di farmaco, integratore o cosmetico.</b> Tocca "+ Foto / Referto (fino a 4)", carica la foto della scatola e premi INVIA. Lo Studio spiega principio attivo, azione fisiologica, biologica, chimica e recettoriale, interazioni enzimatiche epatiche microsomiali, sinergie, red flags e modalità di assunzione da foglietto.</p>
 <p><b>2. Referti e analisi.</b> Carica la foto di analisi del sangue, ecografia, TAC o altro referto, coprendo prima nome e codice fiscale. Lo Studio ne dà una lettura didattica: valori, significato, possibili cause generali, segnali da non sottovalutare e approfondimenti da discutere con il medico curante. Ricontrolla sempre i valori sul referto originale.</p>
 <p><b>3. Domande a voce o scritte.</b> Tocca Microfono, parla in italiano e lo Studio trascrive automaticamente le tue parole nella casella. Tocca Stop, controlla il testo e premi INVIA. Puoi anche scrivere la domanda a mano.</p>
 <p><b>4. Sintomi, a scopo didattico.</b> Puoi descrivere un sintomo, per esempio dolore alla schiena con formicolio a gamba e piede. Lo Studio spiega le possibili cause generali da manuale, i segnali d'allarme da non ignorare e le visite o esami da sottoporre al medico curante. Non fa diagnosi e non prescrive terapie: diagnosi e cura le conferma sempre il medico.</p>
-<p><b>5. RESET.</b> Il tasto RESET cancella risposta, foto e testo, per iniziare una nuova analisi pulita.</p>
+<p><b>5. Piu foto insieme.</b> Puoi caricare fino a 4 foto nella stessa analisi, per esempio scatola, foglietto, scheda tecnica e dettagli di un referto. Lo Studio le legge insieme come un unico caso.</p>
+<p><b>6. Sostieni lo Studio.</b> Il pulsante arancione ☕ Sostieni lo Studio apre la pagina Ko-fi di Diego: scegli l'importo libero e paghi con PayPal. E un contributo volontario per mantenere gratuito questo strumento didattico, non il pagamento di diagnosi o consigli personali.</p>
+<p><b>7. RESET.</b> Il tasto RESET cancella risposta, foto e testo, per iniziare una nuova analisi pulita.</p>
 <p><i>Strumento didattico nato dai 15 anni di studio di Diego Martinez sull'Harrison, Bibbia della medicina interna. Sempre sotto parere e responsabilità del medico curante o dello specialista di riferimento.</i></p>
 </div>
 </details>
 </div>
 <div class="card">
-<label class="titolo">Farmaco, integratore, analisi del sangue o referto</label>
+<label class="titolo">Farmaco, integratore, referto, imaging o caso clinico</label>
 <textarea id="input" placeholder="Scrivi qui, usa il microfono oppure allega una foto..."></textarea>
-<img id="preview">
+<div id="anteprime"></div>
 <div class="bottoni">
 <button onclick="analizza()">INVIA</button>
 <button id="micBtn" onclick="toggleMic()">Microfono</button>
 <label for="fileInput" class="file-btn">+ Foto / Referto</label>
-<input type="file" id="fileInput" accept="image/*" onchange="caricaFoto(event)">
+<input type="file" id="fileInput" accept="image/*" multiple onchange="caricaFoto(event)">
 <button id="resetBtn" onclick="resetStudio()">RESET</button>
 </div>
 <p class="nota">Prima di caricare la foto di un referto, copri nome e codice fiscale: per analizzare i valori non servono.</p>
+<a class="sostegno" href="https://ko-fi.com/studiomedicodidatticomartinez" target="_blank" rel="noopener">☕ Sostieni lo Studio</a>
+<p class="nota">Strumento didattico gratuito. Se ti è stato utile, un contributo volontario aiuta Diego a mantenerlo e migliorarlo. Non è il pagamento di diagnosi o consigli personali.</p>
 </div>
 <div id="risposta">Sistema inizializzato. Motore neurale attivo. In attesa di comandi, Dr. Martinez.</div>
 <footer>Strumento didattico e di studio. Non sostituisce il medico curante.<br>Dott. Martinez Studio 2026</footer>
 <script>
-let immagine=null,recognition=null,recording=false;
+let immagini=[],recognition=null,recording=false;
+function renderTesto(t){
+ let h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ h=h.replace(/^#{1,6}\s*(.+)$/gm,'<b>$1</b>');
+ h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+ h=h.replace(/^\s*[-*]\s+(.+)$/gm,'• $1');
+ return h.replace(/\n/g,'<br>');
+}
 function toggleMic(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const btn=document.getElementById('micBtn');
@@ -115,33 +121,37 @@ function toggleMic(){
  }else recognition.stop();
 }
 function caricaFoto(event){
- const file=event.target.files[0];if(!file)return;
- const reader=new FileReader();
- reader.onload=e=>{
-  immagine=e.target.result;
-  const p=document.getElementById('preview');p.src=immagine;p.style.display='block';
-  if(!document.getElementById('input').value)
-   document.getElementById('input').value='Analizza a scopo didattico questa foto: farmaco, integratore o analisi del sangue.';
- };
- reader.readAsDataURL(file);
+ const files=[...event.target.files].slice(0,4);if(!files.length)return;
+ immagini=[];document.getElementById('anteprime').innerHTML='';
+ files.forEach(file=>{
+  const reader=new FileReader();
+  reader.onload=e=>{
+   immagini.push(e.target.result);
+   const img=document.createElement('img');img.src=e.target.result;
+   document.getElementById('anteprime').appendChild(img);
+  };
+  reader.readAsDataURL(file);
+ });
+ if(!document.getElementById('input').value)
+  document.getElementById('input').value='Classifica e analizza a scopo didattico queste immagini insieme, come un unico caso: farmaco/integratore, referto/imaging oppure caso/quesito. Oscura eventuali dati identificativi.';
 }
 function resetStudio(){
- immagine=null;
+ immagini=[];
  document.getElementById('input').value='';
  document.getElementById('fileInput').value='';
- const p=document.getElementById('preview');p.src='';p.style.display='none';
+ document.getElementById('anteprime').innerHTML='';
  document.getElementById('risposta').textContent='Studio ripulito. Pronto per una nuova analisi, Dr. Martinez.';
 }
 async function analizza(){
  const input=document.getElementById('input').value.trim();
  const div=document.getElementById('risposta');
- if(!input&&!immagine){div.textContent='Scrivi qualcosa oppure allega una foto.';return;}
+ if(!input&&!immagini.length){div.textContent='Scrivi qualcosa oppure allega una foto.';return;}
  div.textContent='Elaborazione in corso...';
  try{
   const res=await fetch('/analizza',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({testo:input,immagine:immagine})});
+   body:JSON.stringify({testo:input,immagini:immagini})});
   const data=await res.json();
-  div.textContent=data.risposta||'Nessuna risposta.';
+  div.innerHTML=renderTesto(data.risposta||'Nessuna risposta.');
  }catch(e){div.textContent='Errore di rete: '+e.message;}
 }
 </script></body></html>"""
@@ -156,9 +166,9 @@ def analizza():
         return jsonify({"risposta": "Errore: manca LLM_API_KEY su Render. Inserisci una chiave Groq gsk nelle Environment Variables."})
     data = request.get_json(silent=True) or {}
     testo = (data.get("testo") or "").strip()
-    immagine = data.get("immagine")
-    contenuto = [{"type": "text", "text": testo or "Analizza questa foto a scopo didattico."}]
-    if immagine:
+    immagini = data.get("immagini") or ([data.get("immagine")] if data.get("immagine") else [])
+    contenuto = [{"type": "text", "text": testo or "Analizza queste foto a scopo didattico, come un unico caso."}]
+    for immagine in immagini[:4]:
         contenuto.append({"type": "image_url", "image_url": {"url": immagine}})
     payload = {
         "model": MODELLO,
