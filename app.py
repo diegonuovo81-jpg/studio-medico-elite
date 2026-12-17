@@ -48,6 +48,12 @@ button,.file-btn{background:linear-gradient(90deg,#00e5ff,#2979ff);color:#fff;pa
 .sostegno{display:block;text-align:center;margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(90deg,#ff8a00,#ff0066);color:#fff;font-weight:bold;font-size:17px;text-decoration:none}
 #risposta{margin-top:16px;padding:18px;border-left:4px solid #00e5ff;border-radius:14px;background:#0b1026;white-space:pre-wrap;line-height:1.55;font-size:16px}
 .nota{margin-top:10px;font-size:13px;color:#9fb6d8;line-height:1.5}
+.pergamena{margin-top:16px;padding:22px 18px;border:2px solid #d4af37;border-radius:18px;background:linear-gradient(180deg,#fff8dc,#f5e6b8);color:#3b2a12;text-align:center;box-shadow:0 0 24px rgba(212,175,55,.35)}
+.pergamena h2{margin:0 0 6px;font-size:20px;letter-spacing:1px;color:#7a5a12}
+.pergamena .nome{font-size:28px;font-weight:bold;margin:10px 0;color:#3b2a12}
+.pergamena .titolo-laurea{font-size:18px;font-weight:bold;line-height:1.4}
+.pergamena .voto{font-size:17px;font-weight:bold;color:#8a5a00;margin:10px 0}
+.pergamena p{line-height:1.55;font-size:14px}
 footer{text-align:center;color:#9fb6d8;font-size:12px;margin:18px 0 6px;line-height:1.5}
 input[type=file]{display:none}
 </style></head><body>
@@ -66,6 +72,17 @@ input[type=file]{display:none}
 <p><i>Dal visionario autodidatta della medicina del futuro Diego Martinez.</i></p>
 </div>
 </details>
+</div>
+<div class="pergamena">
+<h2>🎓 UNIVERSITÀ LOGISTICO-ALGORITMICA DEL CUORE</h2>
+<p>Facoltà di Medicina Interna · DM-OMEGA</p>
+<p>Si conferisce a</p>
+<div class="nome">Diego Martinez</div>
+<div class="titolo-laurea">La Laurea Magistrale d'Élite<br>in Medicina Interna e Fisiopatologia Integrata</div>
+<div class="voto">Con 110/110, Lode e Bacio Accademico</div>
+<p><i>Motivazione: per aver dimostrato competenze superiori in diagnosi differenziale, analisi recettoriale α2-adrenergica e α7-nicotinica, metabolismo mitocondriale e asse intestino-cervello, con il Metodo Martinez.</i></p>
+<p>9 Dicembre 2026</p>
+<p><small>Riconoscimento simbolico dei 15 anni di studio autodidatta di Diego Martinez. Lo Studio resta uno strumento didattico e non sostituisce il medico curante o lo specialista.</small></p>
 </div>
 <div class="card">
 <details>
