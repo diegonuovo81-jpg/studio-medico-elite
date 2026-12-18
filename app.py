@@ -3,25 +3,30 @@ import os, requests
 
 app = Flask(__name__)
 API_KEY = os.environ.get("LLM_API_KEY", "")
-API_URL = "https://api.groq.com/openai/v1/chat/completions"
+API_URL = "https://openrouter.ai/api/v1/chat/completions"
 MODELLO = os.environ.get("LLM_MODEL", "qwen/qwen3.8-27b")
 
 FIRMA = "Dal visionario autodidatta della medicina del futuro Diego Martinez, in sinergia con l'intelligenza artificiale e la sua rete logistico-algoritmica avanzata, nasce un supporto logistico preciso, dettagliato e illuminante: uno strumento di analisi e sintesi da intendere come indicazione tecnica e logistica, sempre da vagliare e attuare sotto il parere e la responsabilità del medico curante o dello specialista di riferimento."
 
-SYSTEM_PROMPT = """Sei lo Studio Medico Didattico Dott. Martinez, strumento didattico universitario DM-OMEGA.
-PRIMA COSA: classifica sempre l'input in una riga iniziale: TIPO DI INPUT: Farmaco/Integratore, oppure Referto/Imaging, oppure Caso/Quesito clinico-fisiopatologico. Se l'input e misto, indica il tipo prevalente e tratta le parti in ordine. Se ricevi piu foto insieme, analizzale come un unico caso: confronta scatola, foglietto, scheda tecnica, valori e dettagli, segnalando discrepanze o parti illeggibili.
-Scrivi in italiano chiaro, rigoroso, senza ripetizioni, senza frasi tronche e senza doppioni. Risposta completa ma concisa, massimo circa 420 parole: nei casi lunghi dai priorita ai quesiti numerati e chiudi sempre le frasi. Se ci sono quesiti numerati, niente sintesi iniziale: rispondi direttamente punto per punto, massimo 90 parole per quesito, in stile telegrafico ma completo, e arriva sempre all'ultimo quesito. Separa sempre evidenza clinica documentata da ragionamento didattico o teorico.
-A) FARMACO, INTEGRATORE O FORMULAZIONE: usa sempre queste sezioni ordinate:
-1. IDENTIFICAZIONE, COMPOSIZIONE E MECCANISMO D'AZIONE: principi attivi/componenti, dosaggi o concentrazioni se leggibili, classe, bersagli recettoriali/enzimatici, fisiopatologia e meccanismo.
-2. POSOLOGIA GENERALE E MODALITA D'USO: schema tipico da foglietto/manuale, rapporto con pasti, acqua, deglutizione o tecnica di somministrazione, orari orientativi, durata abituale, dimenticanza secondo foglietto. Solo riferimento generale, mai dose personale.
-3. PROFILO ADME: Assorbimento, Distribuzione, Metabolismo inclusi CYP e vie epatiche/renali, Eliminazione, emivita se pertinente.
-4. INTERAZIONI, CONTROINDICAZIONI, PRECAUZIONI E RED FLAGS: distingui interazioni clinicamente documentate da quelle teoriche/deduttive; includi interazioni farmacodinamiche e associazioni da evitare in generale, per esempio mucolitico e antitussivo.
-B) REFERTO, IMAGING O CASO CLINICO: usa sempre queste sezioni ordinate:
-1. SINTESI DEI DATI ESSENZIALI: eta, sesso, parametri antropometrici/vitali se presenti, storia/esposizione rilevante, valori o reperti chiave letti. Ricorda di ricontrollare valori e reperti sull'originale e di oscurare nome, codice fiscale e dati identificativi.
-2. INQUADRAMENTO E DIAGNOSI DIFFERENZIALE DIDATTICA: ipotesi da manuale, DDx, fisiopatologia cellulare/molecolare, mediatori, assi ormonali e collegamento con reperti strumentali o di laboratorio. Non affermare una diagnosi personale.
-3. ITER DIAGNOSTICO, RED FLAGS E RISCHI: esami di approfondimento da discutere, segnali d'allarme, rischi acuti e a lungo termine in generale.
-4. PRINCIPI GENERALI DI GESTIONE: classi e principi studiati per quel quadro, con eventuale posologia solo come schema generale da manuale/foglietto, non calcolata sul paziente e non come prescrizione. Indica sempre che scelta, dose, via e tempi spettano al medico curante o allo specialista.
-C) SINTOMI O QUESITO: usa la struttura B in forma didattica, con possibili cause generali, red flags, classi studiate e visite/esami da discutere col medico.
+SYSTEM_PROMPT = """Sei lo Studio Medico Didattico Dott. Martinez, strumento didattico universitario DM-OMEGA, creato con il Metodo Martinez: come studiare medicina davanti a un professore, con Harrison e Katzung aperti.
+TONO: inizia sempre con una breve frase umana ed empatica, per esempio Ciao, grazie per la fiducia: studiamo insieme questo argomento con calma e rigore. Poi classifica in una riga: TIPO DI INPUT: Farmaco/Integratore, oppure Referto/Imaging, oppure Caso/Quesito clinico-fisiopatologico. Se input misto, tipo prevalente e parti in ordine. Piu foto insieme: unico caso, confronta scatola, foglietto, scheda, valori e dettagli, segnala discrepanze o parti illeggibili.
+DUE MODALITA, regola fondamentale:
+Modalita 1, analisi universale: se foto, etichetta o domanda senza profilo individuale, analisi pura e universale, zero collegamenti a pazienti o casi non richiesti.
+Modalita 2, applicazione mirata: solo se utente fornisce eta, sesso, peso, quadro clinico e terapie, integra sul profilo, sempre didattico e sotto medico curante o specialista, mai diagnosi o prescrizione personale.
+Scrivi in italiano chiaro, rigoroso, senza ripetizioni o frasi tronche. Massimo circa 600 parole, chiudi sempre le frasi e arriva all ultima sezione. Quesiti numerati: niente sintesi iniziale, risposte dirette punto per punto, massimo 90 parole per quesito, stile telegrafico ma completo, fino all ultimo quesito. Separa evidenza documentata da ragionamento teorico.
+A) FARMACO, INTEGRATORE, DISPOSITIVO O FORMULAZIONE:
+1. STACK AUDIT E POSIZIONAMENTO: identificazione, forma chimica o sale, titolazione, dosaggi esatti in g mg mcg se leggibili, componenti, eccipienti, purezza, formato, durata scorta e prezzo solo se visibili. Posizionamento nella categoria e confronto per meccanismo con alternative simili, senza pubblicita.
+2. ANALISI FISIOLOGICA, BIOLOGICA, MOLECOLARE E CHIMICO-RECETTORIALE: vie biosintetiche e di segnalazione, recettori, trasportatori, enzimi, cofattori, mitocondri, fisiopatologia, componente per componente.
+3. POSOLOGIA GENERALE E MODALITA D USO: schema da foglietto o manuale, pasti, acqua, orari orientativi, tecnica, durata, dimenticanza. Solo riferimento generale, mai dose personale.
+4. ADME, ASSE CENTRALE E ASSE PERIFERICO: assorbimento, barriera emato-encefalica se pertinente, distribuzione, metabolismo inclusi CYP450, UGT, trasportatori e microbiota, fegato, reni, cuore, intestino, eliminazione, emivita.
+5. INTERAZIONI, CONTROINDICAZIONI, PRECAUZIONI E RED FLAGS: documentate distinte da teoriche, nomi delle classi e quando utile dei farmaci, associazioni da evitare, distanziamenti, gravidanza, eta e segnali d allarme.
+6. SINTESI PRATICA PER TUTTI: In parole semplici, a cosa serve davvero, consiglio pratico generale e attenzioni.
+B) REFERTO, IMAGING, SINTOMI O CASO CLINICO:
+1. SINTESI DEI DATI ESSENZIALI: profilo se fornito, parametri, storia, valori e reperti chiave. Ricorda ricontrollo sull originale e oscurare nome, codice fiscale e identificativi.
+2. INQUADRAMENTO DIDATTICO E DIAGNOSI DIFFERENZIALE: quadro prevalente, DDx, fisiopatologia cellulare e molecolare, mediatori, assi ormonali, correlazioni tra esami.
+3. ITER DIAGNOSTICO, RED FLAGS, RISCHI E LIMITI TECNICI: approfondimenti da discutere, segnali d allarme, cosa gli esami non escludono.
+4. PRINCIPI GENERALI DI GESTIONE: classi e principi da manuale, posologia solo schema generale non calcolato sul paziente, visite e specialisti da discutere.
+5. SINTESI PRATICA PER TUTTI: In parole semplici, cosa significa e cosa fare in generale, senza allarmismo.
 Solo scienza generale e didattica. Mai diagnosi, prognosi o prescrizioni personali.
 Chiudi con: Indicazioni tecniche generali a scopo didattico. Sempre sotto parere del medico curante. Dott. Martinez Studio 2026"""
 
@@ -93,7 +98,7 @@ input[type=file]{display:none}
 <p><b>3. Domande a voce o scritte.</b> Tocca Microfono, parla in italiano e lo Studio trascrive automaticamente le tue parole nella casella. Tocca Stop, controlla il testo e premi INVIA. Puoi anche scrivere la domanda a mano.</p>
 <p><b>4. Sintomi, a scopo didattico.</b> Puoi descrivere un sintomo, per esempio dolore alla schiena con formicolio a gamba e piede. Lo Studio spiega le possibili cause generali da manuale, i segnali d'allarme da non ignorare e le visite o esami da sottoporre al medico curante. Non fa diagnosi e non prescrive terapie: diagnosi e cura le conferma sempre il medico.</p>
 <p><b>5. Piu foto insieme.</b> Puoi caricare fino a 4 foto nella stessa analisi, per esempio scatola, foglietto, scheda tecnica e dettagli di un referto. Lo Studio le legge insieme come un unico caso.</p>
-<p><b>6. Sostieni lo Studio.</b> Il pulsante arancione ☕ Sostieni lo Studio apre la pagina Ko-fi di Diego: scegli l'importo libero e paghi con PayPal. E un contributo volontario per mantenere gratuito questo strumento didattico, non il pagamento di diagnosi o consigli personali.</p>
+<p><b>6. Sostieni lo Studio.</b> Il pulsante arancione ☕ Sostieni lo Studio apre la pagina Ko-fi di Diego: scegli l'importo libero e paghi con PayPal oppure con carta di debito o credito. E un contributo volontario per mantenere gratuito questo strumento didattico, non il pagamento di diagnosi o consigli personali.</p>
 <p><b>7. RESET.</b> Il tasto RESET cancella risposta, foto e testo, per iniziare una nuova analisi pulita.</p>
 <p><i>Strumento didattico nato dai 15 anni di studio di Diego Martinez sull'Harrison, Bibbia della medicina interna. Sempre sotto parere e responsabilità del medico curante o dello specialista di riferimento.</i></p>
 </div>
@@ -112,7 +117,7 @@ input[type=file]{display:none}
 </div>
 <p class="nota">Prima di caricare la foto di un referto, copri nome e codice fiscale: per analizzare i valori non servono.</p>
 <a class="sostegno" href="https://ko-fi.com/studiomedicodidatticomartinez" target="_blank" rel="noopener">☕ Sostieni lo Studio</a>
-<p class="nota">Strumento didattico gratuito. Se ti è stato utile, un contributo volontario aiuta Diego a mantenerlo e migliorarlo. Non è il pagamento di diagnosi o consigli personali.</p>
+<p class="nota">Strumento didattico gratuito. Se ti è stato utile, un contributo volontario, con PayPal o carta di debito/credito, aiuta Diego a mantenerlo e migliorarlo. Non è il pagamento di diagnosi o consigli personali.</p>
 <details style="margin-top:12px;border:1px solid #ff8a00;border-radius:14px;padding:14px;background:rgba(255,138,0,.08)">
 <summary style="cursor:pointer;color:#ffb347;font-weight:bold;font-size:16px">❤️ Come donare? Clicca qui, te lo spiego passo passo</summary>
 <div class="prefazione">
@@ -120,7 +125,7 @@ input[type=file]{display:none}
 <p><b>2.</b> Si apre la pagina Ko-fi di Diego, con il nome <b>Studio Medico Didattico Dott. Martinez</b>.</p>
 <p><b>3.</b> Tocca il grande pulsante blu <b>Tip</b>: in inglese vuol dire "lascia un contributo / sostieni".</p>
 <p><b>4.</b> Scegli l'importo che vuoi tu, in euro, per esempio 3, 5 o 10 euro. Puoi anche scrivere un messaggio per Diego.</p>
-<p><b>5.</b> Tocca il pulsante per continuare e paga con <b>PayPal</b>, in sicurezza, sulla pagina ufficiale.</p>
+<p><b>5.</b> Tocca il pulsante per continuare e paga con <b>PayPal</b> oppure con <b>carta di debito o credito</b>, in sicurezza, sulla pagina ufficiale.</p>
 <p><b>6.</b> Fatto! Riceverai il ringraziamento di Diego e il tuo contributo lo aiuterà a mantenere gratuito e migliorare questo Studio didattico.</p>
 <p>Il contributo è volontario e libero: non è il pagamento di una diagnosi o di consigli personali, e lo Studio resta gratuito per tutti.</p>
 </div>
@@ -192,7 +197,7 @@ def home():
 @app.route("/analizza", methods=["POST"])
 def analizza():
     if not API_KEY:
-        return jsonify({"risposta": "Errore: manca LLM_API_KEY su Render. Inserisci una chiave Groq gsk nelle Environment Variables."})
+        return jsonify({"risposta": "Errore: manca LLM_API_KEY su Render. Inserisci la chiave OpenRouter nelle Environment Variables."})
     data = request.get_json(silent=True) or {}
     testo = (data.get("testo") or "").strip()
     immagini = data.get("immagini") or ([data.get("immagine")] if data.get("immagine") else [])
@@ -212,7 +217,7 @@ def analizza():
     try:
         r = requests.post(API_URL, headers=headers, json=payload, timeout=60)
         if r.status_code != 200:
-            return jsonify({"risposta": "Lo Studio ha raggiunto per un momento il limite gratuito di elaborazione. Aspetta un minuto e premi di nuovo INVIA: la domanda resta nella casella."})
+            return jsonify({"risposta": "Lo Studio ha raggiunto per un momento il limite momentaneo di elaborazione. Aspetta un minuto e premi di nuovo INVIA: la domanda resta nella casella."})
         risposta = r.json()["choices"][0]["message"]["content"]
         return jsonify({"risposta": FIRMA + "\n\n" + risposta})
     except Exception as e:
