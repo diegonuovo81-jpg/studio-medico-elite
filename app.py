@@ -211,14 +211,15 @@ def analizza():
             {"role": "user", "content": contenuto},
         ],
         "temperature": 0.3,
-        "max_tokens": 950,
+        "max_tokens": 2500,
+        "reasoning": {"exclude": True},
     }
     headers = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}
     try:
         r = requests.post(API_URL, headers=headers, json=payload, timeout=60)
         if r.status_code != 200:
             return jsonify({"risposta": "Lo Studio ha raggiunto per un momento il limite momentaneo di elaborazione. Aspetta un minuto e premi di nuovo INVIA: la domanda resta nella casella."})
-        risposta = r.json()["choices"][0]["message"]["content"]
+        risposta = r.json()["choices"][0]["message"].get("content") or "Risposta vuota dal motore: premi di nuovo INVIA."
         return jsonify({"risposta": FIRMA + "\n\n" + risposta})
     except Exception as e:
         return jsonify({"risposta": "Errore di collegamento: " + str(e)})
