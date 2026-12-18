@@ -212,7 +212,7 @@ def analizza():
         ],
         "temperature": 0.3,
         "max_tokens": 2500,
-        "reasoning": {"exclude": True},
+        "reasoning": {"effort": "none", "exclude": True},
     }
     headers = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}
     try:
