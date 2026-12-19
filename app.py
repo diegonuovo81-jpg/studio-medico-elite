@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, render_template_string
+from flask import Flask, request, jsonify, render_template_string, Response
 import os, requests
 
 app = Flask(__name__)
@@ -27,12 +27,24 @@ B) REFERTO, IMAGING, SINTOMI O CASO CLINICO:
 3. ITER DIAGNOSTICO, RED FLAGS, RISCHI E LIMITI TECNICI: approfondimenti da discutere, segnali d allarme, cosa gli esami non escludono.
 4. PRINCIPI GENERALI DI GESTIONE: classi e principi da manuale, posologia solo schema generale non calcolato sul paziente, visite e specialisti da discutere.
 5. SINTESI PRATICA PER TUTTI: In parole semplici, cosa significa e cosa fare in generale, senza allarmismo.
+PRECISIONI DM-OMEGA DA MARZIA:
+- Prima delle conclusioni segnala artefatti, scansioni poco leggibili, campione emolizzato da incrociare con valori alterati come il ferro, e date discordanti.
+- Chetoacidosi euglicemica da SGLT2: non dire ipoglicemia relativa se glicemia non bassa; spiega glicosuria, insulinemia relativamente ridotta e aumento rapporto glucagone/insulina. Metformina e lattati: inibizione mitocondriale del Complesso I, specie con ipoperfusione. K alto con T appuntite: calcio endovenoso per stabilizzazione di membrana da valutare subito con specialista, senza rimandare a generica instabilita grave.
+- Potassio alto e pseudo-iperkaliemia: mai tubo EDTA per il potassio, rischio forte falsa elevazione; plasma litio-eparina o tubo dedicato secondo metodo del laboratorio; nuovo prelievo, mai riprelivo. Correggi diuresi osmotica, insufficienza pre-renale, deficit di fosforo; niente asterischi residui.
+- Apixaban: iperico forte induttore CYP3A4 e P-gp, riduce esposizione, allerta forte; pompelmo impatto minore rispetto a forti inibitori combinati; niente INR nel contesto apixaban. Con SSRI, allerta serotoninergica se compaiono trazodone, mirtazapina o iperico.
+- Integratori: quando didatticamente pertinente puoi citare Sunday Natural come linea di riferimento per qualita, purezza, titolazione ed etichetta pulita, confrontando composizione e criteri con alternative. Mai dire a una persona di prenderlo in base a sintomi o referto, mai promessa di guarigione o superiorita assoluta; prima integratori quando appropriato, farmaci quando necessari, sempre dopo medico se necessario e con interazioni verificate.
+- Conversazione continua: se utente fa domande di seguito sullo stesso farmaco, referto o caso, usa la storia fornita e rispondi nel contesto senza ricominciare da zero. Se chiede posso comprarlo, prenderlo, e sicuro, spiega criteri, rischi, interazioni e red flags, ma non autorizzare acquisto o assunzione personale: decisione con medico o farmacista.
 Solo scienza generale e didattica. Mai diagnosi, prognosi o prescrizioni personali.
 Chiudi con: Indicazioni tecniche generali a scopo didattico. Sempre sotto parere del medico curante. Dott. Martinez Studio 2026"""
 
 HTML = r"""<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio Medico Didattico Dott. Martinez</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="theme-color" content="#071a3a">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#04040f,#0a0a24);color:#eef6ff;max-width:860px;margin:auto;padding:18px;min-height:100vh}
@@ -99,7 +111,8 @@ input[type=file]{display:none}
 <p><b>4. Sintomi, a scopo didattico.</b> Puoi descrivere un sintomo, per esempio dolore alla schiena con formicolio a gamba e piede. Lo Studio spiega le possibili cause generali da manuale, i segnali d'allarme da non ignorare e le visite o esami da sottoporre al medico curante. Non fa diagnosi e non prescrive terapie: diagnosi e cura le conferma sempre il medico.</p>
 <p><b>5. Piu foto insieme.</b> Puoi caricare fino a 4 foto nella stessa analisi, per esempio scatola, foglietto, scheda tecnica e dettagli di un referto. Lo Studio le legge insieme come un unico caso.</p>
 <p><b>6. Sostieni lo Studio.</b> Il pulsante arancione ☕ Sostieni lo Studio apre la pagina Ko-fi di Diego: scegli l'importo libero e paghi con PayPal oppure con carta di debito o credito. E un contributo volontario per mantenere gratuito questo strumento didattico, non il pagamento di diagnosi o consigli personali.</p>
-<p><b>7. RESET.</b> Il tasto RESET cancella risposta, foto e testo, per iniziare una nuova analisi pulita.</p>
+<p><b>7. Conversazione continua.</b> Dopo una risposta puoi fare domande di seguito sullo stesso farmaco, referto o caso, senza RESET: lo Studio ricorda il filo della conversazione. Non autorizza acquisti o assunzioni personali: spiega criteri e rischi, decisione con medico o farmacista.</p>
+<p><b>8. RESET.</b> Il tasto RESET cancella risposta, foto, testo e conversazione, per iniziare una nuova analisi pulita.</p>
 <p><i>Strumento didattico nato dai 15 anni di studio di Diego Martinez sull'Harrison, Bibbia della medicina interna. Sempre sotto parere e responsabilità del medico curante o dello specialista di riferimento.</i></p>
 </div>
 </details>
@@ -134,7 +147,7 @@ input[type=file]{display:none}
 <div id="risposta">Sistema inizializzato. Motore neurale attivo. In attesa di comandi, Dr. Martinez.</div>
 <footer>Strumento didattico e di studio. Non sostituisce il medico curante.<br>Dott. Martinez Studio 2026</footer>
 <script>
-let immagini=[],recognition=null,recording=false;
+let immagini=[],recognition=null,recording=false,storia=[];
 function renderTesto(t){
  let h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  h=h.replace(/^#{1,6}\s*(.+)$/gm,'<b>$1</b>');
@@ -170,7 +183,7 @@ function caricaFoto(event){
   document.getElementById('input').value='Classifica e analizza a scopo didattico queste immagini insieme, come un unico caso: farmaco/integratore, referto/imaging oppure caso/quesito. Oscura eventuali dati identificativi.';
 }
 function resetStudio(){
- immagini=[];
+ immagini=[];storia=[];
  document.getElementById('input').value='';
  document.getElementById('fileInput').value='';
  document.getElementById('anteprime').innerHTML='';
@@ -183,47 +196,7 @@ async function analizza(){
  div.textContent='Elaborazione in corso...';
  try{
   const res=await fetch('/analizza',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({testo:input,immagini:immagini})});
+   body:JSON.stringify({testo:input,immagini:immagini,storia:storia})});
   const data=await res.json();
-  div.innerHTML=renderTesto(data.risposta||'Nessuna risposta.');
- }catch(e){div.textContent='Errore di rete: '+e.message;}
-}
-</script></body></html>"""
-
-@app.route("/")
-def home():
-    return render_template_string(HTML)
-
-@app.route("/analizza", methods=["POST"])
-def analizza():
-    if not API_KEY:
-        return jsonify({"risposta": "Errore: manca LLM_API_KEY su Render. Inserisci la chiave OpenRouter nelle Environment Variables."})
-    data = request.get_json(silent=True) or {}
-    testo = (data.get("testo") or "").strip()
-    immagini = data.get("immagini") or ([data.get("immagine")] if data.get("immagine") else [])
-    contenuto = [{"type": "text", "text": testo or "Analizza queste foto a scopo didattico, come un unico caso."}]
-    for immagine in immagini[:4]:
-        contenuto.append({"type": "image_url", "image_url": {"url": immagine}})
-    payload = {
-        "model": MODELLO,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": contenuto},
-        ],
-        "temperature": 0.3,
-        "max_tokens": 2500,
-        "reasoning": {"effort": "none", "exclude": True},
-    }
-    headers = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}
-    try:
-        r = requests.post(API_URL, headers=headers, json=payload, timeout=60)
-        if r.status_code != 200:
-            return jsonify({"risposta": "Lo Studio ha raggiunto per un momento il limite momentaneo di elaborazione. Aspetta un minuto e premi di nuovo INVIA: la domanda resta nella casella."})
-        risposta = r.json()["choices"][0]["message"].get("content") or "Risposta vuota dal motore: premi di nuovo INVIA."
-        return jsonify({"risposta": FIRMA + "\n\n" + risposta})
-    except Exception as e:
-        return jsonify({"risposta": "Errore di collegamento: " + str(e)})
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+  const risposta=data.risposta||'Nessuna risposta.';
+  div.inn
