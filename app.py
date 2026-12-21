@@ -148,3 +148,78 @@ input[type=file]{display:none}
 <div class="card">
 <details>
 <summary>📘 Manuale d'uso: come si usa lo Studio</summary>
+<div class="prefazione">
+<p><b>1. Foto di farmaco, integratore o cosmetico.</b> Tocca "+ Foto / Referto (fino a 4)", carica la foto della scatola e premi INVIA. Lo Studio spiega principio attivo, azione fisiologica, biologica, chimica e recettoriale, interazioni enzimatiche epatiche microsomiali, sinergie, red flags e modalità di assunzione da foglietto.</p>
+<p><b>2. Referti e analisi.</b> Carica la foto di analisi del sangue, ecografia, TAC o altro referto, coprendo prima nome e codice fiscale. Lo Studio ne dà una lettura didattica: valori, significato, possibili cause generali, segnali da non sottovalutare e approfondimenti da discutere con il medico curante. Ricontrolla sempre i valori sul referto originale.</p>
+<p><b>3. Domande a voce o scritte.</b> Tocca Microfono, parla in italiano e lo Studio trascrive automaticamente le tue parole nella casella: puoi fare anche una pausa di circa 5 secondi per pensare senza che la dettatura si chiuda. Tocca Stop, controlla il testo e premi INVIA. Puoi anche scrivere la domanda a mano.</p>
+<p><b>4. Sintomi, a scopo didattico.</b> Puoi descrivere un sintomo, per esempio dolore alla schiena con formicolio a gamba e piede, indicando almeno sesso, età, peso e farmaci assunti. Lo Studio spiega le possibili cause generali da manuale, i segnali d'allarme da non ignorare e le visite o esami da sottoporre al medico curante. Non fa diagnosi e non prescrive terapie: diagnosi e cura le conferma sempre il medico.</p>
+<p><b>5. Piu foto insieme.</b> Puoi caricare fino a 4 foto nella stessa analisi, per esempio scatola, foglietto, scheda tecnica e dettagli di un referto. Lo Studio le legge insieme come un unico caso.</p>
+<p><b>6. Sostieni lo Studio.</b> Il pulsante ☕ Sostieni lo Studio apre la pagina Ko-fi di Diego: scegli l'importo libero e paghi con PayPal oppure con carta di debito o credito. E un contributo volontario per mantenere gratuito questo strumento didattico, non il pagamento di diagnosi o consigli personali.</p>
+<p><b>7. Conversazione continua.</b> Dopo una risposta puoi fare domande di seguito sullo stesso farmaco, referto o caso, senza RESET: lo Studio ricorda il filo della conversazione. Non autorizza acquisti o assunzioni personali: spiega criteri e rischi, decisione con medico o farmacista.</p>
+<p><b>8. RESET.</b> Il tasto RESET cancella risposta, foto, testo e conversazione, per iniziare una nuova analisi pulita.</p>
+<p><b>9. Stampa / Salva PDF e dispensa.</b> Dopo una risposta, tocca "🖨️ Stampa / Salva PDF": si apre l'anteprima con domande e risposte in ordine e dal telefono puoi scegliere Stampa oppure Salva come PDF. Con "⬇️ Scarica dispensa" scarichi un file apribile con Word o dal telefono, da ripassare quando vuoi. RESET cancella anche la dispensa.</p>
+<p><b>10. 📚 Approfondimento.</b> Dopo una risposta su farmaco, integratore, referto, caso clinico o sintomo, tocca "📚 Approfondimento": lo Studio fa un approfondimento didattico universitario in stile Harrison sull'ultimo argomento, con fisiopatologia e meccanismo molecolare-recettoriale, diagnosi differenziale ragionata, evidenze e linee guida generali, controversie e limiti, domande d'esame probabili con risposte sintetiche e riferimenti bibliografici generali (Harrison, Katzung e testi universitari). Entra anche lui nella dispensa da stampare o scaricare.</p>
+<p><b>11. 🎓 Domande d'esame.</b> Dopo una risposta, tocca "🎓 Domande d'esame": lo Studio prepara 5 domande stile esame universitario di Medicina Interna/farmacologia sull'ultimo argomento (meccanismo, diagnosi differenziale, laboratorio/pre-analitica, interazioni/red flags, gestione didattica). Le risposte restano nascoste in una sezione da aprire solo dopo aver provato a rispondere; nella dispensa stampata o scaricata trovi invece domande e risposte complete.</p>
+<p><i>Strumento didattico nato dai 15 anni di studio di Diego Martinez sull'Harrison, Bibbia della medicina interna. Sempre sotto parere e responsabilità del medico curante o dello specialista di riferimento.</i></p>
+</div>
+</details>
+</div>
+<div class="card">
+<a class="sostegno" href="https://ko-fi.com/studiomedicodidatticomartinez" target="_blank" rel="noopener">☕ Sostieni lo Studio</a>
+<p class="nota">Strumento didattico gratuito. Se ti è stato utile, un contributo volontario, con PayPal o carta di debito/credito, aiuta Diego a mantenerlo e migliorarlo. Non è il pagamento di diagnosi o consigli personali.</p>
+<details class="guida-donazione">
+<summary>❤️ Come donare? Clicca qui, te lo spiego passo passo</summary>
+<div class="prefazione">
+<p><b>1.</b> Tocca il pulsante <b>☕ Sostieni lo Studio</b> qui sopra.</p>
+<p><b>2.</b> Si apre la pagina Ko-fi di Diego, con il nome <b>Studio Medico Didattico Dott. Martinez</b>.</p>
+<p><b>3.</b> Tocca il grande pulsante <b>Tip</b>: in inglese vuol dire "lascia un contributo / sostieni".</p>
+<p><b>4.</b> Scegli l'importo che vuoi tu, in euro, per esempio 3, 5 o 10 euro. Puoi anche scrivere un messaggio per Diego.</p>
+<p><b>5.</b> Tocca il pulsante per continuare e paga con <b>PayPal</b> oppure con <b>carta di debito o credito</b>, in sicurezza, sulla pagina ufficiale.</p>
+<p><b>6.</b> Fatto! Riceverai il ringraziamento di Diego e il tuo contributo lo aiuterà a mantenere gratuito e migliorare questo Studio didattico.</p>
+<p>Il contributo è volontario e libero: non è il pagamento di una diagnosi o di consigli personali, e lo Studio resta gratuito per tutti.</p>
+</div>
+</details>
+</div>
+<div class="card">
+<details>
+<summary>🎓 Riconoscimento simbolico di Diego Martinez</summary>
+<div class="pergamena">
+<h2>🎓 UNIVERSITÀ LOGISTICO-ALGORITMICA DEL CUORE</h2>
+<p>Facoltà di Medicina Interna · DM-OMEGA</p>
+<p>Si conferisce a</p>
+<div class="nome">Diego Martinez</div>
+<div class="titolo-laurea">La Laurea Magistrale d'Élite<br>in Medicina Interna e Fisiopatologia Integrata</div>
+<div class="voto">Con 110/110, Lode e Bacio Accademico</div>
+<p><i>Motivazione: per aver dimostrato competenze superiori in diagnosi differenziale, analisi recettoriale α2-adrenergica e α7-nicotinica, metabolismo mitocondriale e asse intestino-cervello, con il Metodo Martinez.</i></p>
+<p>9 Dicembre 2026</p>
+<p><small>Riconoscimento simbolico dei 15 anni di studio autodidatta di Diego Martinez. Lo Studio resta uno strumento didattico e non sostituisce il medico curante o lo specialista.</small></p>
+</div>
+</details>
+</div>
+<footer>Strumento didattico e di studio. Non sostituisce il medico curante.<br>Dott. Martinez Studio 2026</footer>
+<script>
+let immagini=[],recognition=null,storia=[],dispensa=[];
+function renderTesto(t){
+ let h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ h=h.replace(/^#{1,6}\s*(.+)$/gm,'<b>$1</b>');
+ h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+ h=h.replace(/^\s*[-*]\s+(.+)$/gm,'• $1');
+ return h.replace(/\n/g,'<br>');
+}
+function renderRisposta(t){
+ const m=t.match(/RISPOSTE\s*[—-]\s*da aprire dopo aver provato/i);
+ if(!m)return renderTesto(t);
+ const prima=t.slice(0,m.index),dopo=t.slice(m.index+m[0].length).replace(/^\s+/,'');
+ return renderTesto(prima)+'<details class="risposte-esame"><summary>🔒 RISPOSTE — da aprire dopo aver provato</summary><div>'+renderTesto(dopo)+'</div></details>';
+}
+let micAttivo=false,micStopManuale=false,micTimer=null,micTestoBase='',micFinale='';
+function micAggiornaBtn(){
+ const btn=document.getElementById('micBtn');
+ btn.textContent=micAttivo?'Stop':'Microfono';
+ btn.setAttribute('aria-pressed',micAttivo?'true':'false');
+}
+function micProgrammaChiusura(){
+ // Tollera una pausa di 5 secondi: il timer riparte a ogni parola riconosciuta.
+ clearTimeout(micTimer);
+ micTimer=setTimeout(()=>{micStopManuale=true;micAttivo=false;micAggiornaBtn();try{recognition.stop();}catch(e){}},5000);
+}
