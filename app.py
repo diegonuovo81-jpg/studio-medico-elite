@@ -184,3 +184,228 @@ input[type=file]{display:none}
 <h2>🎓 UNIVERSITÀ LOGISTICO-ALGORITMICA DEL CUORE</h2>
 <p>Facoltà di Medicina Interna · DM-OMEGA</p>
 x;padding:18px;border:1px solid #1e3a52;border-radius:16px;background:#0d1d30}
+<p>Si conferisce a</p>
+<div class="nome">Diego Martinez</div>
+<div class="titolo-laurea">La Laurea Magistrale d'Élite<br>in Medicina Interna e Fisiopatologia Integrata</div>
+<div class="voto">Con 110/110, Lode e Bacio Accademico</div>
+<p><i>Motivazione: per aver dimostrato competenze superiori in diagnosi differenziale, analisi recettoriale α2-adrenergica e α7-nicotinica, metabolismo mitocondriale e asse intestino-cervello, con il Metodo Martinez.</i></p>
+<p>9 Dicembre 2026</p>
+<p><small>Riconoscimento simbolico dei 15 anni di studio autodidatta di Diego Martinez. Lo Studio resta uno strumento didattico e non sostituisce il medico curante o lo specialista.</small></p>
+</div>
+</details>
+</div>
+<footer>Strumento didattico e di studio. Non sostituisce il medico curante.<br>Dott. Martinez Studio 2026</footer>
+<script>
+let immagini=[],recognition=null,storia=[],dispensa=[];
+function renderTesto(t){
+ let h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ h=h.replace(/^#{1,6}\s*(.+)$/gm,'<b>$1</b>');
+ h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+ h=h.replace(/^\s*[-*]\s+(.+)$/gm,'• $1');
+ return h.replace(/\n/g,'<br>');
+}
+function renderRisposta(t){
+ const m=t.match(/RISPOSTE\s*[—-]\s*da aprire dopo aver provato/i);
+ if(!m)return renderTesto(t);
+ const prima=t.slice(0,m.index),dopo=t.slice(m.index+m[0].length).replace(/^\s+/,'');
+ return renderTesto(prima)+'<details class="risposte-esame"><summary>🔒 RISPOSTE — da aprire dopo aver provato</summary><div>'+renderTesto(dopo)+'</div></details>';
+}
+let micAttivo=false,micStopManuale=false,micTimer=null,micTestoBase='',micFinale='';
+function micAggiornaBtn(){
+ const btn=document.getElementById('micBtn');
+ btn.textContent=micAttivo?'Stop':'Microfono';
+ btn.setAttribute('aria-pressed',micAttivo?'true':'false');
+}
+function micProgrammaChiusura(){
+ // Tollera una pausa di 5 secondi: il timer riparte a ogni parola riconosciuta.
+ clearTimeout(micTimer);
+ micTimer=setTimeout(()=>{micStopManuale=true;micAttivo=false;micAggiornaBtn();try{recognition.stop();}catch(e){}},5000);
+}
+function toggleMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Microfono vocale non supportato da questo browser: usa Chrome oppure scrivi a mano.');return;}
+ if(micAttivo){micStopManuale=true;micAttivo=false;clearTimeout(micTimer);micAggiornaBtn();try{recognition.stop();}catch(e){}return;}
+ const input=document.getElementById('input');
+ micTestoBase=input.value?input.value.replace(/\s+$/,'')+' ':'';
+ micFinale='';micStopManuale=false;micAttivo=true;micAggiornaBtn();
+ recognition=new SR();
+ recognition.lang='it-IT';
+ recognition.continuous=true;
+ recognition.interimResults=true;
+ recognition.maxAlternatives=1;
+ recognition.onresult=e=>{
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const t=e.results[i][0].transcript;
+   if(e.results[i].isFinal)micFinale+=t;else interim+=t;
+  }
+  input.value=micTestoBase+micFinale+interim;
+  micProgrammaChiusura();
+ };
+ recognition.onerror=e=>{
+  if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+   micAttivo=false;micStopManuale=true;clearTimeout(micTimer);micAggiornaBtn();
+   alert('Microfono non autorizzato: consenti il microfono al browser oppure scrivi a mano.');
+  }
+  // no-speech e altri errori temporanei: decide onend, senza chiudere subito.
+ };
+ recognition.onend=()=>{
+  if(micAttivo&&!micStopManuale){
+   // Il browser puo chiudere da solo nelle pause: riavvia finche non passano 5 secondi di silenzio o l utente tocca Stop.
+   setTimeout(()=>{if(micAttivo&&!micStopManuale){try{recognition.start();}catch(e){}}},250);
+  }else{micAttivo=false;clearTimeout(micTimer);micAggiornaBtn();}
+ };
+ try{recognition.start();micProgrammaChiusura();}
+ catch(e){micAttivo=false;micAggiornaBtn();alert('Microfono non avviato: riprova oppure scrivi a mano.');}
+}
+function caricaFoto(event){
+ const files=[...event.target.files].slice(0,4);if(!files.length)return;
+ immagini=[];document.getElementById('anteprime').innerHTML='';
+ files.forEach(file=>{
+  const reader=new FileReader();
+  reader.onload=e=>{
+   immagini.push(e.target.result);
+   const img=document.createElement('img');img.src=e.target.result;
+   document.getElementById('anteprime').appendChild(img);
+  };
+  reader.readAsDataURL(file);
+ });
+ if(!document.getElementById('input').value)
+  document.getElementById('input').value='Classifica e analizza a scopo didattico queste immagini insieme, come un unico caso: farmaco/integratore, referto/imaging oppure caso/quesito. Oscura eventuali dati identificativi.';
+}
+
+function aggiornaPulsantiDispensa(){
+ const attivo=dispensa.length>0;
+ document.getElementById('approfondimentoBtn').disabled=!attivo;
+ document.getElementById('domandeEsameBtn').disabled=!attivo;
+ document.getElementById('stampaBtn').disabled=!attivo;
+ document.getElementById('scaricaBtn').disabled=!attivo;
+}
+function dispensaHtml(){
+ const data=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+ let h='<h1>🩺 Studio Medico Didattico Dott. Martinez</h1>';
+ h+='<p class="data">Dispensa personale di studio · '+data+'</p>';
+ h+='<p class="disclaimer">Strumento didattico universitario: non fa diagnosi personali né prescrizioni e non sostituisce il medico curante o lo specialista. In emergenza chiama il 112.</p>';
+ dispensa.forEach((voce,i)=>{
+  h+='<h2>Domanda '+(i+1)+'</h2><div class="domanda">'+renderTesto(voce.domanda)+'</div>';
+  h+='<h2>Risposta '+(i+1)+'</h2><div>'+renderTesto(voce.risposta)+'</div>';
+ });
+ h+='<p class="firma">Indicazioni tecniche generali a scopo didattico. Sempre sotto parere del medico curante. Dott. Martinez Studio 2026</p>';
+ return h;
+}
+function approfondimento(){
+ if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai chiedere l\'approfondimento in stile Harrison.');return;}
+ document.getElementById('input').value="📚 Approfondimento didattico universitario in stile Harrison sull'ultimo argomento trattato (farmaco, integratore, referto, caso clinico o sintomo), senza ripetere la risposta precedente: fisiopatologia e meccanismo molecolare-recettoriale avanzato, diagnosi differenziale ragionata, evidenze e linee guida generali, controversie e limiti, domande d'esame probabili con risposte sintetiche, follow-up e soglie di rivalutazione in breve, riferimenti bibliografici generali (Harrison, Katzung e testi universitari, senza inventare pagine o edizioni). Resta didattico: nessuna diagnosi o prescrizione personale.";
+ analizza();
+}
+function domandeEsame(){
+ if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai allenarti con le domande d\'esame.');return;}
+ document.getElementById('input').value="🎓 Domande d'esame: trasforma l'ultimo argomento trattato in 5 domande stile esame universitario di Medicina Interna/farmacologia (meccanismo/fisiopatologia, diagnosi differenziale, laboratorio/pre-analitica, interazioni/red flags, gestione didattica generale), almeno 3 a scelta multipla con opzioni A-D. Prima solo le domande, invitandomi a rispondere prima di scorrere; poi una riga esatta da sola 'RISPOSTE — da aprire dopo aver provato' e le risposte sintetiche con ragionamento e perché le alternative sono sbagliate. Resta didattico: nessuna diagnosi o prescrizione personale, niente riferimenti inventati.";
+ analizza();
+}
+function stampaDispensa(){
+ if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai stampare o salvare la dispensa in PDF.');return;}
+ document.getElementById('dispensa').innerHTML=dispensaHtml();
+ window.print();
+}
+function scaricaDispensa(){
+ if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai scaricare la dispensa.');return;}
+ const oggi=new Date().toISOString().slice(0,10);
+ const doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Dispensa Studio Martinez</title><style>body{font-family:Georgia,serif;line-height:1.5;color:#111}h1{text-align:center;font-size:20px}h2{font-size:15px;border-bottom:1px solid #999}.data,.disclaimer{text-align:center;font-size:11px;color:#444}.domanda{background:#eef4f8;padding:8px}.firma{font-style:italic;font-size:11px}</style></head><body>'+dispensaHtml()+'</body></html>';
+ const blob=new Blob(['\ufeff'+doc],{type:'application/msword'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='dispensa-studio-martinez-'+oggi+'.doc';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function resetStudio(){
+ immagini=[];storia=[];dispensa=[];aggiornaPulsantiDispensa();
+ document.getElementById('input').value='';
+ document.getElementById('fileInput').value='';
+ document.getElementById('anteprime').innerHTML='';
+ document.getElementById('risposta').textContent='Studio ripulito. Pronto per una nuova analisi, Dr. Martinez.';
+}
+async function analizza(){
+ const input=document.getElementById('input').value.trim();
+ const div=document.getElementById('risposta');
+ if(!input&&!immagini.length){div.textContent='Scrivi qualcosa oppure allega una foto.';return;}
+ div.textContent='Elaborazione in corso...';
+ ['approfondimentoBtn','domandeEsameBtn','stampaBtn','scaricaBtn'].forEach(id=>document.getElementById(id).disabled=true);
+ try{
+  const res=await fetch('/analizza',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({testo:input,immagini:immagini,storia:storia})});
+  const data=await res.json();
+  const risposta=data.risposta||'Nessuna risposta.';
+  div.innerHTML=renderRisposta(risposta);
+  dispensa.push({domanda:input||'[foto allegata]',risposta:risposta});aggiornaPulsantiDispensa();
+  storia.push({role:'user',content:input||'[foto allegata]'});
+  storia.push({role:'assistant',content:risposta.slice(-3500)});
+  storia=storia.slice(-8);
+  immagini=[];document.getElementById('anteprime').innerHTML='';document.getElementById('fileInput').value='';
+  document.getElementById('input').value='';
+  document.getElementById('input').placeholder='Fai una domanda di seguito sullo stesso caso, oppure RESET per ricominciare...';
+ }catch(e){div.textContent='Errore di rete: '+e.message;}
+ aggiornaPulsantiDispensa();
+}
+</script></body></html>"""
+
+@app.route("/")
+def home():
+    return render_template_string(HTML)
+
+
+ICONA = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#071a3a"/><circle cx="256" cy="256" r="205" fill="none" stroke="#d4af37" stroke-width="18"/><circle cx="256" cy="256" r="178" fill="#0b2a5b" stroke="#00e5ff" stroke-width="4"/><path d="M256 105v235" stroke="#d4af37" stroke-width="18" stroke-linecap="round"/><path d="M256 150c-72-48-105 22-42 48 58 24 108-28 42-48zm0 72c72-48 105 22 42 48-58 24-108-28-42-48z" fill="none" stroke="#00ff9d" stroke-width="15" stroke-linecap="round"/><circle cx="256" cy="105" r="24" fill="#d4af37"/><path d="M145 365c38-20 74-20 111 4 37-24 73-24 111-4v58c-38-20-74-20-111 4-37-24-73-24-111-4z" fill="#fff8dc" stroke="#d4af37" stroke-width="8"/><text x="256" y="468" text-anchor="middle" font-family="Arial" font-size="42" font-weight="bold" fill="#d4af37">DM</text></svg>"""
+
+@app.route("/icon.svg")
+def icona():
+    return Response(ICONA, mimetype="image/svg+xml")
+
+@app.route("/manifest.webmanifest")
+def manifest():
+    return jsonify({
+        "name": "Studio Medico Didattico Dott. Martinez",
+        "short_name": "Studio Martinez",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#081322",
+        "theme_color": "#081322",
+        "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}],
+    })
+
+@app.route("/analizza", methods=["POST"])
+def analizza():
+    if not API_KEY:
+        return jsonify({"risposta": "Errore: manca LLM_API_KEY su Render. Inserisci la chiave OpenRouter nelle Environment Variables di Render."})
+    data = request.get_json(silent=True) or {}
+    testo = (data.get("testo") or "").strip()
+    immagini = data.get("immagini") or ([data.get("immagine")] if data.get("immagine") else [])
+    storia = data.get("storia") or []
+    contenuto = [{"type": "text", "text": testo or "Analizza queste foto a scopo didattico, come un unico caso."}]
+    for immagine in immagini[:4]:
+        contenuto.append({"type": "image_url", "image_url": {"url": immagine}})
+    payload = {
+        "model": MODELLO,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            *[{"role": m.get("role"), "content": str(m.get("content", ""))[:3500]} for m in storia[-8:] if m.get("role") in ("user", "assistant")],
+            {"role": "user", "content": contenuto},
+        ],
+        "temperature": 0.3,
+        "max_tokens": 2500,
+        "reasoning": {"effort": "none", "exclude": True},
+    }
+    headers = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}
+    try:
+        r = requests.post(API_URL, headers=headers, json=payload, timeout=60)
+        if r.status_code != 200:
+            return jsonify({"risposta": "Lo Studio ha raggiunto per un momento il limite momentaneo di elaborazione. Aspetta un minuto e premi di nuovo INVIA: la domanda resta nella casella."})
+        risposta = r.json()["choices"][0]["message"].get("content") or "Risposta vuota dal motore: premi di nuovo INVIA."
+        return jsonify({"risposta": FIRMA + "\n\n" + risposta})
+    except Exception as e:
+        return jsonify({"risposta": "Errore di collegamento: " + str(e)})
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
+    
