@@ -72,4 +72,115 @@ header{text-align:center;padding:20px;border:1px solid #1e3a52;border-radius:16p
 h1{color:#e8eef6;margin:0;font-size:26px;letter-spacing:.5px;line-height:1.3}
 .sottotitolo{margin:8px 0 0;color:#a9bfd4;font-size:14px}
 .badge{display:inline-block;margin-top:12px;padding:5px 12px;border:1px solid #2b5878;color:#7dd3fc;border-radius:999px;font-size:12px;font-weight:600}
-.card{margin-top:16px;padding:18px;border:1px solid #1e3a52;border-radius:16px;background:#0d1d30}
+.card{margin-top:16pdetails summary{cursor:pointer;color:#7dd3fc;font-weight:600;font-size:16px}
+.prefazione{margin-top:12px;line-height:1.5;font-size:15px;color:#e8eef6}
+label.titolo{display:block;font-weight:600;color:#e8eef6;margin-bottom:8px}
+.intro-nota{margin:0 0 12px;padding:12px 14px;border:1px solid #2b5878;border-radius:12px;background:#0a1728;color:#c7d7e8;font-size:14px}
+textarea{width:100%;min-height:92px;background:#081322;color:#fff;border:1px solid #2b5878;border-radius:12px;padding:12px;font-size:16px;font-family:inherit;line-height:1.5}
+textarea:focus{outline:2px solid #38bdf8;outline-offset:1px}
+#anteprime{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}#anteprime img{max-width:120px;border:1px solid #2b5878;border-radius:12px}
+.bottoni{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+button,.file-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 18px;border-radius:12px;border:1px solid #38bdf8;background:#0e7490;color:#fff;cursor:pointer;font-weight:600;font-size:15px;font-family:inherit;line-height:1.2;text-align:center}
+button:active,.file-btn:active{background:#155e75}
+#micBtn,#resetBtn,#stampaBtn,#scaricaBtn,#approfondimentoBtn,#domandeEsameBtn{background:transparent;color:#7dd3fc}
+.risposte-esame{margin-top:14px;padding:12px 14px;border:1px solid #2b5878;border-radius:12px;background:#0a1728}.risposte-esame summary{cursor:pointer;color:#7dd3fc;font-weight:600}.risposte-esame div{margin-top:10px}
+button:disabled{opacity:.45;cursor:not-allowed}
+#dispensa{display:none}
+@media print{body{background:#fff;color:#000;padding:0;max-width:none}body>*{display:none!important}#dispensa{display:block!important;color:#000;font-size:14px}#dispensa h1{color:#000;font-size:22px;text-align:center}#dispensa h2{font-size:16px;margin:22px 0 6px;border-bottom:1px solid #999;padding-bottom:4px}#dispensa .data,#dispensa .disclaimer{text-align:center;color:#333;font-size:12px}#dispensa .domanda{background:#f1f5f9;border-left:4px solid #0e7490;padding:10px 12px;margin:10px 0}#dispensa .firma{margin-top:24px;font-style:italic;font-size:12px;color:#333}}
+#micBtn[aria-pressed="true"]{background:#164e63;color:#e0f2fe}
+.sostegno{display:block;text-align:center;margin-top:4px;padding:14px;border-radius:12px;border:1px solid #2b5878;background:#0a1728;color:#cbd5e1;font-weight:600;font-size:16px;text-decoration:none}
+#risposta{margin-top:16px;padding:18px;border:1px solid #1e3a52;border-left:4px solid #38bdf8;border-radius:14px;background:#0d1d30;white-space:pre-wrap;line-height:1.5;font-size:16px}
+.nota{margin-top:10px;font-size:13px;color:#93a9bf;line-height:1.5}
+.guida-donazione{margin-top:12px;border:1px solid #1e3a52;border-radius:12px;padding:14px;background:#0a1728}
+.guida-donazione summary{color:#cbd5e1}
+.pergamena{margin-top:14px;padding:20px 18px;border:1px solid #d4af37;border-radius:14px;background:linear-gradient(180deg,#fff8dc,#f5e6b8);color:#3b2a12;text-align:center}
+.pergamena h2{margin:0 0 6px;font-size:20px;letter-spacing:1px;color:#7a5a12}
+.pergamena .nome{font-size:28px;font-weight:bold;margin:10px 0;color:#3b2a12}
+.pergamena .titolo-laurea{font-size:18px;font-weight:bold;line-height:1.4}
+.pergamena .voto{font-size:17px;font-weight:bold;color:#8a5a00;margin:10px 0}
+.pergamena p{line-height:1.5;font-size:14px}
+footer{text-align:center;color:#93a9bf;font-size:12px;margin:18px 0 6px;line-height:1.5}
+input[type=file]{display:none}
+</style></head><body>
+<header>
+<h1>🩺 STUDIO MEDICO DIDATTICO<br>DOTT. MARTINEZ</h1>
+<p class="sottotitolo">Medicina Interna e Fisiopatologia Integrata - Strumento didattico universitario</p>
+<span class="badge">NEURAL DIAGNOSTICS DM-OMEGA - ONLINE</span>
+</header>
+<div class="card">
+<label class="titolo">Farmaco, integratore, referto, imaging o caso clinico</label>
+<p class="intro-nota"><b>Per un'analisi didattica di un sintomo</b>, indica almeno <b>sesso, età, peso e farmaci o integratori assunti</b>, oltre a durata e andamento: così l'analisi è professionale e universitaria, come in facoltà di medicina. Resta un'analisi didattica: non è una diagnosi personale e non sostituisce il medico curante o lo specialista.</p>
+<textarea id="input" placeholder="Scrivi qui, usa il microfono oppure allega una foto..."></textarea>
+<div id="anteprime"></div>
+<div class="bottoni">
+<button onclick="analizza()">INVIA</button>
+<button id="micBtn" onclick="toggleMic()" aria-pressed="false">Microfono</button>
+<label for="fileInput" class="file-btn">+ Foto / Referto</label>
+<input type="file" id="fileInput" accept="image/*" multiple onchange="caricaFoto(event)">
+<button id="resetBtn" onclick="resetStudio()">RESET</button>
+</div>
+<p class="nota">Prima di caricare la foto di un referto, copri nome e codice fiscale: per analizzare i valori non servono.</p>
+<p class="nota">Strumento didattico universitario: spiega e fa ragionare, non fa diagnosi personali né prescrizioni. In emergenza chiama il 112.</p>
+</div>
+<div id="risposta">Sistema inizializzato. Motore neurale attivo. In attesa di comandi, Dr. Martinez.</div>
+<div class="bottoni">
+<button id="approfondimentoBtn" onclick="approfondimento()" disabled>📚 Approfondimento</button>
+<button id="domandeEsameBtn" onclick="domandeEsame()" disabled>🎓 Domande d'esame</button>
+<button id="stampaBtn" onclick="stampaDispensa()" disabled>🖨️ Stampa / Salva PDF</button>
+<button id="scaricaBtn" onclick="scaricaDispensa()" disabled>⬇️ Scarica dispensa</button>
+</div>
+<p class="nota">Dopo una risposta, con "📚 Approfondimento" lo Studio scava in profondità sull'ultimo argomento in stile Harrison: fisiopatologia, diagnosi differenziale, evidenze, domande d'esame e riferimenti bibliografici generali. Con "🎓 Domande d'esame" lo Studio trasforma l'ultimo argomento in 5 domande universitarie con risposte nascoste: prova prima a rispondere tu, poi apri le risposte. Puoi anche stampare o salvare come PDF le domande e le risposte di questa conversazione, come dispensa personale da ripassare; con "Scarica dispensa" ottieni un file apribile con Word o dal telefono. Anche approfondimento e domande d'esame, con risposte complete, entrano nella dispensa.</p>
+<div id="dispensa"></div>
+<div class="card">
+<details>
+<summary>📖 Prefazione: che cos'è questo Studio e come si usa</summary>
+<div class="prefazione">
+<p>Questo Studio nasce da un'idea visionaria di Diego Martinez, autodidatta della medicina: quindici anni di studio quotidiano sui libri di medicina interna, in particolare l'Harrison, con esami e verifiche sostenuti a distanza sotto la guida di chi la medicina la esercita davvero. Non avendo potuto frequentare l'università per ragioni economiche e familiari, Diego ha trasformato lo studio solitario in uno strumento per tutti.</p>
+<p>In sinergia con l'intelligenza artificiale e la sua rete logistico-algoritmica avanzata, lo Studio offre un supporto logistico preciso, dettagliato e illuminante. Davanti a un farmaco o a un integratore, in foto o in testo, spiega a livello fisiologico, biologico, chimico e recettoriale come agisce, le sinergie, le interazioni enzimatiche epatiche microsomiali e le modalità di assunzione da foglietto. Davanti ad analisi del sangue o referti, ne offre una lettura didattica di livello universitario: valori, significato fisiopatologico, possibili cause generali, segnali da non sottovalutare e approfondimenti da discutere con il medico curante.</p>
+<p>È come studiare con l'Harrison aperto accanto: una base logistica efficiente per comprendere, ripassare e ragionare. Resta uno strumento di analisi e sintesi a scopo didattico, sempre da vagliare e attuare sotto il parere e la responsabilità del medico curante o dello specialista di riferimento.</p>
+<p><i>Dal visionario autodidatta della medicina del futuro Diego Martinez.</i></p>
+</div>
+</details>
+</div>
+<div class="card">
+<details>
+<summary>📘 Manuale d'uso: come si usa lo Studio</summary>
+<div class="prefazione">
+<p><b>1. Foto di farmaco, integratore o cosmetico.</b> Tocca "+ Foto / Referto (fino a 4)", carica la foto della scatola e premi INVIA. Lo Studio spiega principio attivo, azione fisiologica, biologica, chimica e recettoriale, interazioni enzimatiche epatiche microsomiali, sinergie, red flags e modalità di assunzione da foglietto.</p>
+<p><b>2. Referti e analisi.</b> Carica la foto di analisi del sangue, ecografia, TAC o altro referto, coprendo prima nome e codice fiscale. Lo Studio ne dà una lettura didattica: valori, significato, possibili cause generali, segnali da non sottovalutare e approfondimenti da discutere con il medico curante. Ricontrolla sempre i valori sul referto originale.</p>
+<p><b>3. Domande a voce o scritte.</b> Tocca Microfono, parla in italiano e lo Studio trascrive automaticamente le tue parole nella casella: puoi fare anche una pausa di circa 5 secondi per pensare senza che la dettatura si chiuda. Tocca Stop, controlla il testo e premi INVIA. Puoi anche scrivere la domanda a mano.</p>
+<p><b>4. Sintomi, a scopo didattico.</b> Puoi descrivere un sintomo, per esempio dolore alla schiena con formicolio a gamba e piede, indicando almeno sesso, età, peso e farmaci assunti. Lo Studio spiega le possibili cause generali da manuale, i segnali d'allarme da non ignorare e le visite o esami da sottoporre al medico curante. Non fa diagnosi e non prescrive terapie: diagnosi e cura le conferma sempre il medico.</p>
+<p><b>5. Piu foto insieme.</b> Puoi caricare fino a 4 foto nella stessa analisi, per esempio scatola, foglietto, scheda tecnica e dettagli di un referto. Lo Studio le legge insieme come un unico caso.</p>
+<p><b>6. Sostieni lo Studio.</b> Il pulsante ☕ Sostieni lo Studio apre la pagina Ko-fi di Diego: scegli l'importo libero e paghi con PayPal oppure con carta di debito o credito. E un contributo volontario per mantenere gratuito questo strumento didattico, non il pagamento di diagnosi o consigli personali.</p>
+<p><b>7. Conversazione continua.</b> Dopo una risposta puoi fare domande di seguito sullo stesso farmaco, referto o caso, senza RESET: lo Studio ricorda il filo della conversazione. Non autorizza acquisti o assunzioni personali: spiega criteri e rischi, decisione con medico o farmacista.</p>
+<p><b>8. RESET.</b> Il tasto RESET cancella risposta, foto, testo e conversazione, per iniziare una nuova analisi pulita.</p>
+<p><b>9. Stampa / Salva PDF e dispensa.</b> Dopo una risposta, tocca "🖨️ Stampa / Salva PDF": si apre l'anteprima con domande e risposte in ordine e dal telefono puoi scegliere Stampa oppure Salva come PDF. Con "⬇️ Scarica dispensa" scarichi un file apribile con Word o dal telefono, da ripassare quando vuoi. RESET cancella anche la dispensa.</p>
+<p><b>10. 📚 Approfondimento.</b> Dopo una risposta su farmaco, integratore, referto, caso clinico o sintomo, tocca "📚 Approfondimento": lo Studio fa un approfondimento didattico universitario in stile Harrison sull'ultimo argomento, con fisiopatologia e meccanismo molecolare-recettoriale, diagnosi differenziale ragionata, evidenze e linee guida generali, controversie e limiti, domande d'esame probabili con risposte sintetiche e riferimenti bibliografici generali (Harrison, Katzung e testi universitari). Entra anche lui nella dispensa da stampare o scaricare.</p>
+<p><b>11. 🎓 Domande d'esame.</b> Dopo una risposta, tocca "🎓 Domande d'esame": lo Studio prepara 5 domande stile esame universitario di Medicina Interna/farmacologia sull'ultimo argomento (meccanismo, diagnosi differenziale, laboratorio/pre-analitica, interazioni/red flags, gestione didattica). Le risposte restano nascoste in una sezione da aprire solo dopo aver provato a rispondere; nella dispensa stampata o scaricata trovi invece domande e risposte complete.</p>
+<p><i>Strumento didattico nato dai 15 anni di studio di Diego Martinez sull'Harrison, Bibbia della medicina interna. Sempre sotto parere e responsabilità del medico curante o dello specialista di riferimento.</i></p>
+</div>
+</details>
+</div>
+<div class="card">
+<a class="sostegno" href="https://ko-fi.com/studiomedicodidatticomartinez" target="_blank" rel="noopener">☕ Sostieni lo Studio</a>
+<p class="nota">Strumento didattico gratuito. Se ti è stato utile, un contributo volontario, con PayPal o carta di debito/credito, aiuta Diego a mantenerlo e migliorarlo. Non è il pagamento di diagnosi o consigli personali.</p>
+<details class="guida-donazione">
+<summary>❤️ Come donare? Clicca qui, te lo spiego passo passo</summary>
+<div class="prefazione">
+<p><b>1.</b> Tocca il pulsante <b>☕ Sostieni lo Studio</b> qui sopra.</p>
+<p><b>2.</b> Si apre la pagina Ko-fi di Diego, con il nome <b>Studio Medico Didattico Dott. Martinez</b>.</p>
+<p><b>3.</b> Tocca il grande pulsante <b>Tip</b>: in inglese vuol dire "lascia un contributo / sostieni".</p>
+<p><b>4.</b> Scegli l'importo che vuoi tu, in euro, per esempio 3, 5 o 10 euro. Puoi anche scrivere un messaggio per Diego.</p>
+<p><b>5.</b> Tocca il pulsante per continuare e paga con <b>PayPal</b> oppure con <b>carta di debito o credito</b>, in sicurezza, sulla pagina ufficiale.</p>
+<p><b>6.</b> Fatto! Riceverai il ringraziamento di Diego e il tuo contributo lo aiuterà a mantenere gratuito e migliorare questo Studio didattico.</p>
+<p>Il contributo è volontario e libero: non è il pagamento di una diagnosi o di consigli personali, e lo Studio resta gratuito per tutti.</p>
+</div>
+</details>
+</div>
+<div class="card">
+<details>
+<summary>🎓 Riconoscimento simbolico di Diego Martinez</summary>
+<div class="pergamena">
+<h2>🎓 UNIVERSITÀ LOGISTICO-ALGORITMICA DEL CUORE</h2>
+<p>Facoltà di Medicina Interna · DM-OMEGA</p>
+x;padding:18px;border:1px solid #1e3a52;border-radius:16px;background:#0d1d30}
