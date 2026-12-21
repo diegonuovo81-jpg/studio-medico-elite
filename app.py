@@ -223,3 +223,89 @@ function micProgrammaChiusura(){
  clearTimeout(micTimer);
  micTimer=setTimeout(()=>{micStopManuale=true;micAttivo=false;micAggiornaBtn();try{recognition.stop();}catch(e){}},5000);
 }
+function toggleMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Microfono vocale non supportato da questo browser: usa Chrome oppure scrivi a mano.');return;}
+ if(micAttivo){micStopManuale=true;micAttivo=false;clearTimeout(micTimer);micAggiornaBtn();try{recognition.stop();}catch(e){}return;}
+ const input=document.getElementById('input');
+ micTestoBase=input.value?input.value.replace(/\s+$/,'')+' ':'';
+ micFinale='';micStopManuale=false;micAttivo=true;micAggiornaBtn();
+ recognition=new SR();
+ recognition.lang='it-IT';
+ recognition.continuous=true;
+ recognition.interimResults=true;
+ recognition.maxAlternatives=1;
+ recognition.onresult=e=>{
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const t=e.results[i][0].transcript;
+   if(e.results[i].isFinal)micFinale+=t;else interim+=t;
+  }
+  input.value=micTestoBase+micFinale+interim;
+  micProgrammaChiusura();
+ };
+ recognition.onerror=e=>{
+  if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+   micAttivo=false;micStopManuale=true;clearTimeout(micTimer);micAggiornaBtn();
+   alert('Microfono non autorizzato: consenti il microfono al browser oppure scrivi a mano.');
+  }
+  // no-speech e altri errori temporanei: decide onend, senza chiudere subito.
+ };
+ recognition.onend=()=>{
+  if(micAttivo&&!micStopManuale){
+   // Il browser puo chiudere da solo nelle pause: riavvia finche non passano 5 secondi di silenzio o l utente tocca Stop.
+   setTimeout(()=>{if(micAttivo&&!micStopManuale){try{recognition.start();}catch(e){}}},250);
+  }else{micAttivo=false;clearTimeout(micTimer);micAggiornaBtn();}
+ };
+ try{recognition.start();micProgrammaChiusura();}
+ catch(e){micAttivo=false;micAggiornaBtn();alert('Microfono non avviato: riprova oppure scrivi a mano.');}
+}
+function caricaFoto(event){
+ const files=[...event.target.files].slice(0,4);if(!files.length)return;
+ immagini=[];document.getElementById('anteprime').innerHTML='';
+ files.forEach(file=>{
+  const reader=new FileReader();
+  reader.onload=e=>{
+   immagini.push(e.target.result);
+   const img=document.createElement('img');img.src=e.target.result;
+   document.getElementById('anteprime').appendChild(img);
+  };
+  reader.readAsDataURL(file);
+ });
+ if(!document.getElementById('input').value)
+  document.getElementById('input').value='Classifica e analizza a scopo didattico queste immagini insieme, come un unico caso: farmaco/integratore, referto/imaging oppure caso/quesito. Oscura eventuali dati identificativi.';
+}
+
+function aggiornaPulsantiDispensa(){
+ const attivo=dispensa.length>0;
+ document.getElementById('approfondimentoBtn').disabled=!attivo;
+ document.getElementById('domandeEsameBtn').disabled=!attivo;
+ document.getElementById('stampaBtn').disabled=!attivo;
+ document.getElementById('scaricaBtn').disabled=!attivo;
+}
+function dispensaHtml(){
+ const data=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+ let h='<h1>🩺 Studio Medico Didattico Dott. Martinez</h1>';
+ h+='<p class="data">Dispensa personale di studio · '+data+'</p>';
+ h+='<p class="disclaimer">Strumento didattico universitario: non fa diagnosi personali né prescrizioni e non sostituisce il medico curante o lo specialista. In emergenza chiama il 112.</p>';
+ dispensa.forEach((voce,i)=>{
+  h+='<h2>Domanda '+(i+1)+'</h2><div class="domanda">'+renderTesto(voce.domanda)+'</div>';
+  h+='<h2>Risposta '+(i+1)+'</h2><div>'+renderTesto(voce.risposta)+'</div>';
+ });
+ h+='<p class="firma">Indicazioni tecniche generali a scopo didattico. Sempre sotto parere del medico curante. Dott. Martinez Studio 2026</p>';
+ return h;
+}
+function approfondimento(){
+ if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai chiedere l\'approfondimento in stile Harrison.');return;}
+ document.getElementById('input').value="📚 Approfondimento didattico universitario in stile Harrison sull'ultimo argomento trattato (farmaco, integratore, referto, caso clinico o sintomo), senza ripetere la risposta precedente: fisiopatologia e meccanismo molecolare-recettoriale avanzato, diagnosi differenziale ragionata, evidenze e linee guida generali, controversie e limiti, domande d'esame probabili con risposte sintetiche, follow-up e soglie di rivalutazione in breve, riferimenti bibliografici generali (Harrison, Katzung e testi universitari, senza inventare pagine o edizioni). Resta didattico: nessuna diagnosi o prescrizione personale.";
+ analizza();
+}
+function domandeEsame(){
+ if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai allenarti con le domande d\'esame.');return;}
+ document.getElementById('input').value="🎓 Domande d'esame: trasforma l'ultimo argomento trattato in 5 domande stile esame universitario di Medicina Interna/farmacologia (meccanismo/fisiopatologia, diagnosi differenziale, laboratorio/pre-analitica, interazioni/red flags, gestione didattica generale), almeno 3 a scelta multipla con opzioni A-D. Prima solo le domande, invitandomi a rispondere prima di scorrere; poi una riga esatta da sola 'RISPOSTE — da aprire dopo aver provato' e le risposte sintetiche con ragionamento e perché le alternative sono sbagliate. Resta didattico: nessuna diagnosi o prescrizione personale, niente riferimenti inventati.";
+ analizza();
+}
+function stampaDispensa(){
+ if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai stampare o salvare la dispensa in PDF.');return;}
+ document.getElementById('dispensa').innerHTML=dispensaHtml();
+ 
