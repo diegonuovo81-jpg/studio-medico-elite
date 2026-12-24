@@ -178,3 +178,64 @@ input[type=file]{display:none}
 <p><b>6.</b> Fatto! Riceverai il ringraziamento di Diego e il tuo contributo lo aiuterà a mantenere gratuito e migliorare questo Studio didattico.</p>
 <p>Il contributo è volontario e libero: non è il pagamento di una diagnosi o di consigli personali, e lo Studio resta gratuito per tutti.</p>
 </div>
+</details>
+</div>
+<div class="card">
+<details>
+<summary>🎓 Riconoscimento simbolico di Diego Martinez</summary>
+<div class="pergamena">
+<h2>🎓 UNIVERSITÀ LOGISTICO-ALGORITMICA DEL CUORE</h2>
+<p>Facoltà di Medicina Interna · DM-OMEGA</p>
+<p>Si conferisce a</p>
+<div class="nome">Diego Martinez</div>
+<div class="titolo-laurea">La Laurea Magistrale d'Élite<br>in Medicina Interna e Fisiopatologia Integrata</div>
+<div class="voto">Con 110/110, Lode e Bacio Accademico</div>
+<p><i>Motivazione: per aver dimostrato competenze superiori in diagnosi differenziale, analisi recettoriale α2-adrenergica e α7-nicotinica, metabolismo mitocondriale e asse intestino-cervello, con il Metodo Martinez.</i></p>
+<p>9 Dicembre 2026</p>
+<p><small>Riconoscimento simbolico dei 15 anni di studio autodidatta di Diego Martinez. Lo Studio resta uno strumento didattico e non sostituisce il medico curante o lo specialista.</small></p>
+</div>
+</details>
+</div>
+<footer>Strumento didattico e di studio. Non sostituisce il medico curante.<br>Dott. Martinez Studio 2026</footer>
+<script>
+let immagini=[],recognition=null,storia=[],dispensa=[];
+function renderTesto(t){
+ let h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ h=h.replace(/^#{1,6}\s*(.+)$/gm,'<b>$1</b>');
+ h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+ h=h.replace(/^\s*[-*]\s+(.+)$/gm,'• $1');
+ return h.replace(/\n/g,'<br>');
+}
+function renderRisposta(t){
+ const m=t.match(/RISPOSTE\s*[—-]\s*da aprire dopo aver provato/i);
+ if(!m)return renderTesto(t);
+ const prima=t.slice(0,m.index),dopo=t.slice(m.index+m[0].length).replace(/^\s+/,'');
+ return renderTesto(prima)+'<details class="risposte-esame"><summary>🔒 RISPOSTE — da aprire dopo aver provato</summary><div>'+renderTesto(dopo)+'</div></details>';
+}
+let micAttivo=false,micStopManuale=false,micTimer=null,micTestoBase='',micFinale='';
+function micAggiornaBtn(){
+ const btn=document.getElementById('micBtn');
+ btn.textContent=micAttivo?'Stop':'Microfono';
+ btn.setAttribute('aria-pressed',micAttivo?'true':'false');
+}
+function micProgrammaChiusura(){
+ // Tollera una pausa di 5 secondi: il timer riparte a ogni parola riconosciuta.
+ clearTimeout(micTimer);
+ micTimer=setTimeout(()=>{micStopManuale=true;micAttivo=false;micAggiornaBtn();try{recognition.stop();}catch(e){}},5000);
+}
+function toggleMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Microfono vocale non supportato da questo browser: usa Chrome oppure scrivi a mano.');return;}
+ if(micAttivo){micStopManuale=true;micAttivo=false;clearTimeout(micTimer);micAggiornaBtn();try{recognition.stop();}catch(e){}return;}
+ const input=document.getElementById('input');
+ micTestoBase=input.value?input.value.replace(/\s+$/,'')+' ':'';
+ micFinale='';micStopManuale=false;micAttivo=true;micAggiornaBtn();
+ recognition=new SR();
+ recognition.lang='it-IT';
+ recognition.continuous=true;
+ recognition.interimResults=true;
+ recognition.maxAlternatives=1;
+ recognition.onresult=e=>{
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+  
