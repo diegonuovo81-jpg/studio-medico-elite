@@ -298,4 +298,64 @@ function dispensaHtml(){
 function approfondimento(){
  if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai chiedere l\'approfondimento in stile Harrison.');return;}
  document.getElementById('input').value="📚 Approfondimento didattico universitario in stile Harrison sull'ultimo argomento trattato (farmaco, integratore, referto, caso clinico o sintomo), senza ripetere la risposta precedente: fisiopatologia e meccanismo molecolare-recettoriale avanzato, diagnosi differenziale ragionata, evidenze e linee guida generali, controversie e limiti, domande d'esame probabili con risposte sintetiche, follow-up e soglie di rivalutazione in breve, riferimenti bibliografici generali (Harrison, Katzung e testi universitari, senza inventare pagine o edizioni). Resta didattico: nessuna diagnosi o prescrizione personale.";
- 
+  analizza();
+}
+function domandeEsame(){
+ if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai allenarti con le domande d\'esame.');return;}
+ document.getElementById('input').value="🎓 Domande d'esame: trasforma l'ultimo argomento trattato in 5 domande stile esame universitario di Medicina Interna/farmacologia (meccanismo/fisiopatologia, diagnosi differenziale, laboratorio/pre-analitica, interazioni/red flags, gestione didattica generale), almeno 3 a scelta multipla con opzioni A-D. Prima solo le domande, invitandomi a rispondere prima di scorrere; poi una riga esatta da sola 'RISPOSTE — da aprire dopo aver provato' e le risposte sintetiche con ragionamento e perché le alternative sono sbagliate. Resta didattico: nessuna diagnosi o prescrizione personale, niente riferimenti inventati.";
+ analizza();
+}
+function stampaDispensa(){
+ if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai stampare o salvare la dispensa in PDF.');return;}
+ document.getElementById('dispensa').innerHTML=dispensaHtml();
+ window.print();
+}
+function scaricaDispensa(){
+ if(!dispensa.length){alert('Fai prima una domanda: dopo la risposta potrai scaricare la dispensa.');return;}
+ const oggi=new Date().toISOString().slice(0,10);
+ const doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Dispensa Studio Martinez</title><style>body{font-family:Georgia,serif;line-height:1.5;color:#111}h1{text-align:center;font-size:20px}h2{font-size:15px;border-bottom:1px solid #999}.data,.disclaimer{text-align:center;font-size:11px;color:#444}.domanda{background:#eef4f8;padding:8px}.firma{font-style:italic;font-size:11px}</style></head><body>'+dispensaHtml()+'</body></html>';
+ const blob=new Blob(['\ufeff'+doc],{type:'application/msword'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='dispensa-studio-martinez-'+oggi+'.doc';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function resetStudio(){
+ immagini=[];storia=[];dispensa=[];aggiornaPulsantiDispensa();
+ document.getElementById('input').value='';
+ document.getElementById('fileInput').value='';
+ document.getElementById('anteprime').innerHTML='';
+ document.getElementById('risposta').textContent='Studio ripulito. Pronto per una nuova analisi, Dr. Martinez.';
+}
+async function analizza(){
+ const input=document.getElementById('input').value.trim();
+ const div=document.getElementById('risposta');
+ if(!input&&!immagini.length){div.textContent='Scrivi qualcosa oppure allega una foto.';return;}
+ div.textContent='Elaborazione in corso...';
+ ['approfondimentoBtn','domandeEsameBtn','stampaBtn','scaricaBtn'].forEach(id=>document.getElementById(id).disabled=true);
+ try{
+  const res=await fetch('/analizza',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({testo:input,immagini:immagini,storia:storia})});
+  const data=await res.json();
+  const risposta=data.risposta||'Nessuna risposta.';
+  div.innerHTML=renderRisposta(risposta);
+  dispensa.push({domanda:input||'[foto allegata]',risposta:risposta});aggiornaPulsantiDispensa();
+  storia.push({role:'user',content:input||'[foto allegata]'});
+  storia.push({role:'assistant',content:risposta.slice(-3500)});
+  storia=storia.slice(-8);
+  immagini=[];document.getElementById('anteprime').innerHTML='';document.getElementById('fileInput').value='';
+  document.getElementById('input').value='';
+  document.getElementById('input').placeholder='Fai una domanda di seguito sullo stesso caso, oppure RESET per ricominciare...';
+ }catch(e){div.textContent='Errore di rete: '+e.message;}
+ aggiornaPulsantiDispensa();
+}
+
+function parla(t){if(!('speechSynthesis' in window)){alert('Voce non disponibile su questo telefono');return;}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=0.88;speechSynthesis.speak(u);}
+function guidaVocale(){parla("Ciao, sono Diego Martinez. Grazie per la fiducia e per aver scelto il mio Studio Medico Didattico. Ti spiego piano come usarlo. Descrivi un sintomo a voce con il microfono, oppure scrivilo indicando se possibile eta, sesso, peso, farmaci o integratori che assumi e patologie in corso. Oppure dimmi il nome di un farmaco, integratore, crema o molecola, oppure carica una foto. Puoi caricare anche un referto, analisi del sangue, TAC, radiografia o risonanza: copri sempre nome e codice fiscale prima di inviarlo. Poi premi invia e ti daro una spiegazione didattica medica universitaria, chiara e semplice. Ricorda: e didattica, non sostituisce il tuo medico. In emergenza chiama il 112.");}
+function leggiRisposta(){parla(document.getElementById('risposta').innerText);}
+</script></body></html>"""
+
+@app.route("/")
+def home():
+
