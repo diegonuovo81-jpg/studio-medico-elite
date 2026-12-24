@@ -351,7 +351,8 @@ async function analizza(){
  aggiornaPulsantiDispensa();
 }
 
-function parla(t){if(!('speechSynthesis' in window)){alert('Voce non disponibile su questo telefono');return;}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=0.88;speechSynthesis.speak(u);}
+function parla(t){if(!('speechSynthesis' in window)){alert('Voce non disponibile');return;}speechSynthesis.cancel();t.match(/[^.!?]+[.!?]+/g).forEach(p=>{let u=new SpeechSynthesisUtterance(p);u.lang='it-IT';u.rate=0.88;speechSynthesis.speak(u);});}
+
 function guidaVocale(){parla("Ciao, sono Diego Martinez. Grazie per la fiducia e per aver scelto il mio Studio Medico Didattico. Ti spiego piano come usarlo. Descrivi un sintomo a voce con il microfono, oppure scrivilo indicando se possibile eta, sesso, peso, farmaci o integratori che assumi e patologie in corso. Oppure dimmi il nome di un farmaco, integratore, crema o molecola, oppure carica una foto. Puoi caricare anche un referto, analisi del sangue, TAC, radiografia o risonanza: copri sempre nome e codice fiscale prima di inviarlo. Poi premi invia e ti daro una spiegazione didattica medica universitaria, chiara e semplice. Ricorda: e didattica, non sostituisce il tuo medico. In emergenza chiama il 112.");}
 function leggiRisposta(){parla(document.getElementById('risposta').innerText);}
 </script></body></html>"""
