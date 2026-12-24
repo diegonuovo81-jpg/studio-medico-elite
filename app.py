@@ -358,4 +358,60 @@ function leggiRisposta(){parla(document.getElementById('risposta').innerText);}
 
 @app.route("/")
 def home():
+    return render_template_string(HTML)
 
+
+ICONA = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#071a3a"/><circle cx="256" cy="256" r="205" fill="none" stroke="#d4af37" stroke-width="18"/><circle cx="256" cy="256" r="178" fill="#0b2a5b" stroke="#00e5ff" stroke-width="4"/><path d="M256 105v235" stroke="#d4af37" stroke-width="18" stroke-linecap="round"/><path d="M256 150c-72-48-105 22-42 48 58 24 108-28 42-48zm0 72c72-48 105 22 42 48-58 24-108-28-42-48z" fill="none" stroke="#00ff9d" stroke-width="15" stroke-linecap="round"/><circle cx="256" cy="105" r="24" fill="#d4af37"/><path d="M145 365c38-20 74-20 111 4 37-24 73-24 111-4v58c-38-20-74-20-111 4-37-24-73-24-111-4z" fill="#fff8dc" stroke="#d4af37" stroke-width="8"/><text x="256" y="468" text-anchor="middle" font-family="Arial" font-size="42" font-weight="bold" fill="#d4af37">DM</text></svg>"""
+
+@app.route("/icon.svg")
+def icona():
+    return Response(ICONA, mimetype="image/svg+xml")
+
+@app.route("/manifest.webmanifest")
+def manifest():
+    return jsonify({
+        "name": "Studio Medico Didattico Dott. Martinez",
+        "short_name": "Studio Martinez",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#081322",
+        "theme_color": "#081322",
+        "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}],
+    })
+
+@app.route("/analizza", methods=["POST"])
+def analizza():
+    if not API_KEY:
+        return jsonify({"risposta": "Errore: manca LLM_API_KEY su Render. Inserisci la chiave OpenRouter nelle Environment Variables di Render."})
+    data = request.get_json(silent=True) or {}
+    testo = (data.get("testo") or "").strip()
+    immagini = data.get("immagini") or ([data.get("immagine")] if data.get("immagine") else [])
+    storia = data.get("storia") or []
+    contenuto = [{"type": "text", "text": testo or "Analizza queste foto a scopo didattico, come un unico caso."}]
+    for immagine in immagini[:4]:
+        contenuto.append({"type": "image_url", "image_url": {"url": immagine}})
+    payload = {
+        "model": MODELLO,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            *[{"role": m.get("role"), "content": str(m.get("content", ""))[:3500]} for m in storia[-8:] if m.get("role") in ("user", "assistant")],
+            {"role": "user", "content": contenuto},
+        ],
+        "temperature": 0.3,
+        "max_tokens": 2500,
+        "reasoning": {"effort": "none", "exclude": True},
+    }
+    headers = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}
+    try:
+        r = requests.post(API_URL, headers=headers, json=payload, timeout=60)
+        if r.status_code != 200:
+            return jsonify({"risposta": "Lo Studio ha raggiunto per un momento il limite momentaneo di elaborazione. Aspetta un minuto e premi di nuovo INVIA: la domanda resta nella casella."})
+        risposta = r.json()["choices"][0]["message"].get("content") or "Risposta vuota dal motore: premi di nuovo INVIA."
+        return jsonify({"risposta": FIRMA + "\n\n" + risposta})
+    except Exception as e:
+        return jsonify({"risposta": "Errore di collegamento: " + str(e)})
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
+    
