@@ -357,6 +357,8 @@ function parla(t){if(!('speechSynthesis' in window)){alert('Voce non disponibile
 function guidaVocale(){parla("Ciao, sono Diego Martinez, dottore autodidatta universitario. Grazie per la fiducia e per aver scelto il mio Studio Medico Didattico. Ti spiego piano come usarlo. Descrivi un sintomo a voce con il microfono, oppure scrivilo indicando se possibile età, sesso, peso, farmaci o integratori che assumi e patologie in corso. Oppure dimmi il nome di un farmaco, integratore, crema o molecola, oppure carica una foto. Puoi caricare anche un referto, analisi del sangue, TAC, radiografia o risonanza: copri sempre nome e codice fiscale prima di inviarlo. Poi premi invia e ti darò una spiegazione didattica medica universitaria, chiara e semplice. Ricorda: è didattica, non sostituisce il tuo medico. In emergenza chiama il 112.");}
 
 function leggiRisposta(){parla(document.getElementById('risposta').innerText);}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}
+let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;let b=document.createElement('button');b.textContent='📲 Installa Studio Martinez';b.style.cssText='position:fixed;bottom:16px;right:16px;z-index:9999;background:#ffb703;color:#081322;font-weight:800;padding:14px 18px;border-radius:14px;border:0';b.onclick=async()=>{b.remove();installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;};document.body.appendChild(b);});
 </script></body></html>"""
 
 @app.route("/")
