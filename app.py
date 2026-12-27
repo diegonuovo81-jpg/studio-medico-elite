@@ -383,7 +383,11 @@ def manifest():
         "theme_color": "#081322",
         "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}],
     })
-
+# Studio installabile
+@app.route("/sw.js")
+def service_worker():
+    return Response("self.addEventListener('fetch',e=>{});", mimetype="application/javascript")
+ 
 @app.route("/analizza", methods=["POST"])
 def analizza():
     if not API_KEY:
