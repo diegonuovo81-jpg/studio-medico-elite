@@ -117,8 +117,10 @@ input[type=file]{display:none}
 <div class="bottoni">
 <button onclick="analizza()">INVIA</button>
 <button id="micBtn" onclick="toggleMic()" aria-pressed="false">Microfono</button>
-<label for="fileInput" class="file-btn">+ Foto / Referto (fino a 4)</label>
-<input type="file" id="fileInput" accept="image/*" multiple onchange="caricaFoto(event)">
+<label for="fileInput" class="file-btn">+ Foto / Referto / PDF (fino a 4)</label>
+<input type="file" id="fileInput" accept="image/*,application/pdf" multiple onchange="caricaFoto(event)">
+
+
 <button id="resetBtn" onclick="resetStudio()">RESET</button>
 </div>
 <p class="nota">Prima di caricare la foto di un referto, copri nome e codice fiscale: per analizzare i valori non servono.</p>
