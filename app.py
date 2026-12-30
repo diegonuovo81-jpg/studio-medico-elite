@@ -266,16 +266,16 @@ async function caricaFoto(event){const files=[...event.target.files].slice(0,4);
 
  
  
- files.forEach(file=>{
-  const reader=new FileReader();
-  reader.onload=e=>{
-   immagini.push(e.target.result);
-   const img=document.createElement('img');img.src=e.target.result;
-   document.getElementById('anteprime').appendChild(img);
-  };
-  reader.readAsDataURL(file);
- });
- if(!document.getElementById('input').value)
+ 
+  
+  
+   
+   
+   
+  
+  
+ 
+ 
   
 
 
