@@ -262,7 +262,8 @@ function toggleMic(){
  try{recognition.start();micProgrammaChiusura();}
  catch(e){micAttivo=false;micAggiornaBtn();alert('Microfono non avviato: riprova oppure scrivi a mano.');}
 }
-function caricaFoto(event){
+async function caricaFoto(event){const files=[...event.target.files].slice(0,4);if(!files.length)return;immagini=[];document.getElementById('anteprime').innerHTML='';for(const file of files){if(file.type==='application/pdf'){if(!window.pdfjsLib){await new Promise((ok,ko)=>{let s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s);});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}let pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;for(let n=1;n<=Math.min(pdf.numPages,4-immagini.length);n++){let page=await pdf.getPage(n);let vp=page.getViewport({scale:1.5});let c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;let url=c.toDataURL('image/jpeg',0.85);immagini.push(url);let img=document.createElement('img');img.src=url;document.getElementById('anteprime').appendChild(img);}}else{let url=await new Promise(ok=>{let r=new FileReader();r.onload=e=>ok(e.target.result);r.readAsDataURL(file);});immagini.push(url);let img=document.createElement('img');img.src=url;document.getElementById('anteprime').appendChild(img);}}if(!document.getElementById('input').value)document.getElementById('input').value='Classifica e analizza a scopo didattico queste immagini o pagine PDF insieme, come un unico caso: farmaco/integratore, referto/imaging oppure caso/quesito. Oscura eventuali dati identificativi.';}
+
  const files=[...event.target.files].slice(0,4);if(!files.length)return;
  immagini=[];document.getElementById('anteprime').innerHTML='';
  files.forEach(file=>{
@@ -276,7 +277,7 @@ function caricaFoto(event){
  });
  if(!document.getElementById('input').value)
   document.getElementById('input').value='Classifica e analizza a scopo didattico queste immagini insieme, come un unico caso: farmaco/integratore, referto/imaging oppure caso/quesito. Oscura eventuali dati identificativi.';
-}
+
 
 function aggiornaPulsantiDispensa(){
  const attivo=dispensa.length>0;
